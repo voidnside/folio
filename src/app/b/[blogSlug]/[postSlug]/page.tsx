@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { getPublicPost } from "@/lib/public";
+import { formatDate } from "@/lib/format";
+import { Markdown } from "@/components/markdown";
+
+export const metadata: Metadata = {
+  title: "Article",
+};
+
+export default async function PublicPostPage({
+  params,
+}: {
+  params: Promise<{ blogSlug: string; postSlug: string }>;
+}) {
+  return (
+    <main className="mx-auto w-full max-w-3xl px-6 py-10">
+      <Suspense fallback={<p>Loading article…</p>}>
+        <PublicPostContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function PublicPostContent({
+  params,
+}: {
+  params: Promise<{ blogSlug: string; postSlug: string }>;
+}) {
+  const { blogSlug, postSlug } = await params;
+  // Returns null for drafts and unknown slugs alike: drafts must not be
+  // distinguishable from nonexistent articles on public routes.
+  const post = await getPublicPost(blogSlug, postSlug);
+  if (!post) {
+    notFound();
+  }
+
+  return (
+    <article className="space-y-6">
+      <header className="space-y-2">
+        <h1 className="text-3xl font-semibold leading-tight tracking-tight">
+          {post.title}
+        </h1>
+        <p className="text-sm text-zinc-500">
+          in{" "}
+          <Link
+            href={`/b/${post.blog.slug}`}
+            className="font-medium text-zinc-700 underline dark:text-zinc-300"
+          >
+            {post.blog.name}
+          </Link>
+          {" by "}
+          <Link
+            href={`/@${post.author.handle}`}
+            className="font-medium text-zinc-700 underline dark:text-zinc-300"
+          >
+            {post.author.name}
+          </Link>
+          {post.publishedAt && ` · ${formatDate(post.publishedAt)}`}
+        </p>
+        {post.excerpt && (
+          <p className="text-sm italic text-zinc-600 dark:text-zinc-400">
+            {post.excerpt}
+          </p>
+        )}
+      </header>
+      <Markdown>{post.body}</Markdown>
+    </article>
+  );
+}

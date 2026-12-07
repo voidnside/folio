@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/session";
 import { getOwnedBlog } from "@/lib/blogs";
+import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -20,14 +21,6 @@ export default async function BlogPage({
       </Suspense>
     </main>
   );
-}
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }
 
 async function BlogContent({

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/session";
 import { getOwnedBlog, getOwnedPost } from "@/lib/blogs";
+import { formatDate } from "@/lib/format";
 import { PostEditor } from "@/components/post-editor";
 
 export const metadata: Metadata = {
@@ -21,14 +22,6 @@ export default async function EditPostPage({
       </Suspense>
     </main>
   );
-}
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }
 
 async function EditPostContent({
