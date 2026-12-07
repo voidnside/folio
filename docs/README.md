@@ -1,9 +1,9 @@
 # Ecom documentation
 
-Documentation for the Ecom project. The project is in early implementation:
-everything through follows, likes, home feed, and Explore works end-to-end;
-the final hardening step (tests, metadata, accessibility) comes next.
-Product rules continue to settle alongside the docs.
+Documentation for the Ecom project. The v1 implementation sequence is
+complete — all five steps (foundation/auth, content management, public
+pages, social/feeds, hardening) are implemented and verified — while the
+open product decisions continue to settle alongside the docs.
 
 ## Documents
 

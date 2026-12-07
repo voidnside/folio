@@ -1,9 +1,9 @@
 # System architecture
 
-**Status:** Milestones 1–4 (accounts/identity, blog/article management,
-public pages, and follows/likes/feeds) are implemented and verified. Product
-rules live in the [product brief](./product-brief.md); data shape lives in
-the [data model](./data-model.md).
+**Status:** The five-step v1 implementation sequence is complete; all
+milestones are implemented and verified. The open product decisions remain
+listed in the [product brief](./product-brief.md#open-decisions). Data shape
+lives in the [data model](./data-model.md).
 
 ## Accepted decisions
 
@@ -80,3 +80,24 @@ The product-level decisions that remain open are listed in the
 3. Build public author, blog, and article pages. *(complete)*
 4. Add author follows, likes, the home feed, and Explore. *(complete)*
 5. Add validation, access-control tests, metadata, and accessibility checks.
+   *(complete)*
+
+## Validation, tests, and accessibility
+
+- Server-side validation sits close to the data: handle and slug rules are
+  re-checked in server actions and Better Auth hooks, required fields are
+  validated on the server, and uniqueness is enforced by database
+  constraints.
+- `pnpm test` runs a Vitest suite against the embedded PostgreSQL:
+  ownership checks (non-owners get 404s), draft privacy on every public read,
+  follow/like guards and uniqueness constraints, feed ordering and cursor
+  pagination, and pure-function tests for handle, slug, and cursor rules.
+- Public pages emit per-page titles and descriptions with basic Open Graph
+  tags via `generateMetadata`.
+- Accessibility review (2026-12-07): every input has a linked label, form
+  errors use `role="alert"`, pages keep a single `h1` with `header`, `nav`,
+  and `main` landmarks, a skip-to-content link is the first focusable
+  element, focus indicators use browser defaults, and a low-contrast
+  placeholder was corrected (`zinc-400` → `zinc-500` in light mode). There
+  are no images yet, so no alt-text concerns; recheck if cover images are
+  ever decided.

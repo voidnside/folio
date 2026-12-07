@@ -4,12 +4,13 @@ Ecom is a social publishing network centered on long-form blog articles. People
 can own multiple blogs, publish articles, follow authors, and read a feed of
 writing from those authors.
 
-This repository is in **early implementation**: accounts, authentication,
-blog/article management with draft and publish flows, public author, blog,
-and article pages, and the social layer (follows, likes, home feed, Explore)
-all work end-to-end. The final hardening step — validation and access-control
-tests, metadata, and accessibility checks — is next. Product rules continue
-to settle alongside the documentation.
+This repository's **five-step v1 implementation sequence is complete**:
+accounts with email+password authentication, blog/article management with
+draft and publish flows, public author/blog/article pages with Markdown
+rendering, the social layer (follows, likes, home feed, Explore), and the
+hardening step (tests, metadata, accessibility) all work end-to-end. The
+open product decisions listed in the docs remain unsettled and can still
+change behavior.
 
 ## Documentation
 
@@ -60,6 +61,7 @@ pnpm install
 pnpm db:start    # embedded PostgreSQL — keep it running
 pnpm db:push     # apply the Prisma schema (first run)
 pnpm dev
+pnpm test        # test suite (requires the database from db:start)
 ```
 
 The app runs on http://localhost:3000. In development, email verification
