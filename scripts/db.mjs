@@ -6,7 +6,7 @@ import process from "node:process";
 import EmbeddedPostgres from "embedded-postgres";
 
 const databaseDir = path.join(process.cwd(), ".data", "postgres");
-const databaseName = process.env.POSTGRES_DB ?? "ecom";
+const databaseName = process.env.POSTGRES_DB ?? "social_blogging";
 const port = Number(process.env.POSTGRES_PORT ?? 5432);
 
 const pg = new EmbeddedPostgres({

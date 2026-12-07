@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Ecom",
-    template: "%s · Ecom",
+    default: "Social Blogging",
+    template: "%s · Social Blogging",
   },
   description:
     "A social publishing network for long-form articles: own multiple blogs, publish Markdown, follow authors, and read a chronological feed.",
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               href="/"
               className="text-base font-semibold tracking-tight"
             >
-              Ecom
+              Social Blogging
             </Link>
             <div className="flex items-center gap-4">
             <div className="flex items-center gap-4 text-sm font-medium">

@@ -1,6 +1,6 @@
-# Ecom
+# Social Blogging
 
-Ecom is a social publishing network centered on long-form blog articles. People
+Social Blogging is a social publishing network centered on long-form blog articles. People
 can own multiple blogs, publish articles, follow authors, and read a feed of
 writing from those authors.
 

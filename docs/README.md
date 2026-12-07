@@ -1,6 +1,6 @@
-# Ecom documentation
+# Social Blogging documentation
 
-Documentation for the Ecom project. The v1 implementation sequence is
+Documentation for the Social Blogging project. The v1 implementation sequence is
 complete — all five steps (foundation/auth, content management, public
 pages, social/feeds, hardening) are implemented and verified — while the
 open product decisions continue to settle alongside the docs.
