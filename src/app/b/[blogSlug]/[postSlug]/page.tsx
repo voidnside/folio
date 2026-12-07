@@ -3,8 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublicPost } from "@/lib/public";
+import { getSession } from "@/lib/session";
+import { getLikeCount, hasLiked } from "@/lib/social";
 import { formatDate } from "@/lib/format";
 import { Markdown } from "@/components/markdown";
+import { LikeButton } from "@/components/like-button";
 
 export const metadata: Metadata = {
   title: "Article",
@@ -37,6 +40,13 @@ async function PublicPostContent({
     notFound();
   }
 
+  const path = `/b/${post.blog.slug}/${post.slug}`;
+  const session = await getSession();
+  const [likeCount, liked] = await Promise.all([
+    getLikeCount(post.id),
+    session ? hasLiked(session.user.id, post.id) : Promise.resolve(false),
+  ]);
+
   return (
     <article className="space-y-6">
       <header className="space-y-2">
@@ -66,6 +76,13 @@ async function PublicPostContent({
           </p>
         )}
       </header>
+      <LikeButton
+        postId={post.id}
+        path={path}
+        likeCount={likeCount}
+        liked={liked}
+        signedIn={session !== null}
+      />
       <Markdown>{post.body}</Markdown>
     </article>
   );

@@ -8,6 +8,7 @@ export async function getPublicAuthor(handle: string) {
   return prisma.user.findUnique({
     where: { handle },
     select: {
+      id: true,
       name: true,
       handle: true,
       blogs: {
@@ -66,6 +67,7 @@ export async function getPublicPost(blogSlug: string, postSlug: string) {
       blog: { slug: blogSlug },
     },
     select: {
+      id: true,
       title: true,
       slug: true,
       excerpt: true,

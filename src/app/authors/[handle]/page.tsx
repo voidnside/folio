@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublicAuthor } from "@/lib/public";
+import { getSession } from "@/lib/session";
+import { isFollowing } from "@/lib/social";
 import { formatDate } from "@/lib/format";
+import { FollowButton } from "@/components/follow-button";
 
 export const metadata: Metadata = {
   title: "Author",
@@ -37,13 +40,27 @@ async function AuthorContent({
     notFound();
   }
 
+  const session = await getSession();
+  const following = session
+    ? await isFollowing(session.user.id, author.id)
+    : false;
+
   return (
     <div className="space-y-10">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {author.name}
-        </h1>
-        <p className="text-zinc-500">@{author.handle}</p>
+      <header className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {author.name}
+          </h1>
+          <p className="text-zinc-500">@{author.handle}</p>
+        </div>
+        <FollowButton
+          targetUserId={author.id}
+          targetHandle={author.handle}
+          signedIn={session !== null}
+          following={following}
+          isSelf={session?.user.id === author.id}
+        />
       </header>
 
       <section className="space-y-3">

@@ -38,7 +38,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
               Ecom
             </Link>
+            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 text-sm font-medium">
+              <Link
+                href="/explore"
+                className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
+                Explore
+              </Link>
+              <Link
+                href="/feed"
+                className="text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
+                Feed
+              </Link>
+            </div>
             <AuthNav />
+          </div>
           </div>
         </header>
         <div className="flex flex-1 flex-col">{children}</div>
