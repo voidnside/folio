@@ -3,5 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Generated OpenAPI client for the Social Blogging API (populated in migration Phase 3+)"
+  "types": "./types.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types.d.ts"
+    }
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o types.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.11.0"
+  }
 }

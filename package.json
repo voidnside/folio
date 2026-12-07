@@ -13,7 +13,8 @@
     "db:migrate": "pnpm --dir packages/db migrate",
     "db:status": "pnpm --dir packages/db migrate:status",
     "db:generate": "pnpm --dir packages/db generate",
-    "db:studio": "pnpm --dir packages/db studio"
+    "db:studio": "pnpm --dir packages/db studio",
+    "contract": "pnpm --dir apps/api spec && pnpm --dir packages/api-client generate"
   },
   "dependencies": {
     "pg": "^8.23.1"

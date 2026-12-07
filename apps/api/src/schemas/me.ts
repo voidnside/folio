@@ -3,6 +3,7 @@ import { Type } from "@sinclair/typebox";
 // Owner/me DTOs and request bodies. Bodies keep fields optional at the
 // schema level; services enforce required fields with the web app's exact
 // messages ("Name is required.", "Title is required.", ...).
+// Shared shapes carry an $id and are registered once (see meSchemas).
 
 export const StatusSchema = Type.Union([
   Type.Literal("DRAFT"),
@@ -11,13 +12,16 @@ export const StatusSchema = Type.Union([
 
 const MaybeString = Type.Union([Type.String(), Type.Null()]);
 
-export const OwnerBlogSummarySchema = Type.Object({
-  id: Type.String(),
-  name: Type.String(),
-  slug: Type.String(),
-  description: MaybeString,
-  articleCount: Type.Integer(),
-});
+export const OwnerBlogSummarySchema = Type.Object(
+  {
+    id: Type.String(),
+    name: Type.String(),
+    slug: Type.String(),
+    description: MaybeString,
+    articleCount: Type.Integer(),
+  },
+  { $id: "OwnerBlogSummary" },
+);
 
 export const OwnerArticleSummarySchema = Type.Object({
   id: Type.String(),
@@ -28,67 +32,88 @@ export const OwnerArticleSummarySchema = Type.Object({
   updatedAt: Type.String(),
 });
 
-export const OwnerBlogDetailSchema = Type.Object({
-  id: Type.String(),
-  name: Type.String(),
-  slug: Type.String(),
-  description: MaybeString,
-  articles: Type.Array(OwnerArticleSummarySchema),
-});
-
-export const OwnerArticleSchema = Type.Object({
-  id: Type.String(),
-  blogId: Type.String(),
-  title: Type.String(),
-  slug: Type.String(),
-  excerpt: MaybeString,
-  body: Type.String(),
-  status: StatusSchema,
-  publishedAt: MaybeString,
-  updatedAt: Type.String(),
-  blog: Type.Object({
+export const OwnerBlogDetailSchema = Type.Object(
+  {
     id: Type.String(),
     name: Type.String(),
     slug: Type.String(),
-  }),
-});
+    description: MaybeString,
+    articles: Type.Array(OwnerArticleSummarySchema),
+  },
+  { $id: "OwnerBlogDetail" },
+);
 
-export const BlogCreateResponseSchema = Type.Object({
-  id: Type.String(),
-  name: Type.String(),
-  slug: Type.String(),
-  description: MaybeString,
-});
+export const OwnerArticleSchema = Type.Object(
+  {
+    id: Type.String(),
+    blogId: Type.String(),
+    title: Type.String(),
+    slug: Type.String(),
+    excerpt: MaybeString,
+    body: Type.String(),
+    status: StatusSchema,
+    publishedAt: MaybeString,
+    updatedAt: Type.String(),
+    blog: Type.Object({
+      id: Type.String(),
+      name: Type.String(),
+      slug: Type.String(),
+    }),
+  },
+  { $id: "OwnerArticle" },
+);
 
-export const ArticleCreateResponseSchema = Type.Object({
-  id: Type.String(),
-  blogId: Type.String(),
-  slug: Type.String(),
-});
+export const BlogCreateResponseSchema = Type.Object(
+  {
+    id: Type.String(),
+    name: Type.String(),
+    slug: Type.String(),
+    description: MaybeString,
+  },
+  { $id: "BlogCreateResponse" },
+);
 
-export const OkResponseSchema = Type.Object({ ok: Type.Boolean() });
+export const ArticleCreateResponseSchema = Type.Object(
+  {
+    id: Type.String(),
+    blogId: Type.String(),
+    slug: Type.String(),
+  },
+  { $id: "ArticleCreateResponse" },
+);
 
-export const StatusResponseSchema = Type.Object({
-  ok: Type.Boolean(),
-  status: StatusSchema,
-});
+export const OkResponseSchema = Type.Object(
+  { ok: Type.Boolean() },
+  { $id: "OkResponse" },
+);
 
-export const FollowingResponseSchema = Type.Object({
-  following: Type.Boolean(),
-});
+export const StatusResponseSchema = Type.Object(
+  { ok: Type.Boolean(), status: StatusSchema },
+  { $id: "StatusResponse" },
+);
 
-export const LikedResponseSchema = Type.Object({
-  liked: Type.Boolean(),
-});
+export const FollowingResponseSchema = Type.Object(
+  { following: Type.Boolean() },
+  { $id: "FollowingResponse" },
+);
 
-export const RelationshipsResponseSchema = Type.Object({
-  followingAuthorIds: Type.Array(Type.String()),
-  likedArticleIds: Type.Array(Type.String()),
-});
+export const LikedResponseSchema = Type.Object(
+  { liked: Type.Boolean() },
+  { $id: "LikedResponse" },
+);
 
-export const HandleResponseSchema = Type.Object({
-  handle: Type.String(),
-});
+export const RelationshipsResponseSchema = Type.Object(
+  {
+    followingAuthorIds: Type.Array(Type.String()),
+    likedArticleIds: Type.Array(Type.String()),
+  },
+  { $id: "RelationshipsResponse" },
+);
+
+export const HandleResponseSchema = Type.Object(
+  { handle: Type.String() },
+  { $id: "HandleResponse" },
+);
 
 export const BlogCreateBodySchema = Type.Object({
   name: Type.Optional(Type.String()),
@@ -120,3 +145,18 @@ export const RelationshipsQuerySchema = Type.Object({
     Type.String({ description: "Comma-separated article ids" }),
   ),
 });
+
+// Registered once in app.ts; route schemas reference these with Type.Ref.
+export const meSchemas = [
+  OwnerBlogSummarySchema,
+  OwnerBlogDetailSchema,
+  OwnerArticleSchema,
+  BlogCreateResponseSchema,
+  ArticleCreateResponseSchema,
+  OkResponseSchema,
+  StatusResponseSchema,
+  FollowingResponseSchema,
+  LikedResponseSchema,
+  RelationshipsResponseSchema,
+  HandleResponseSchema,
+];

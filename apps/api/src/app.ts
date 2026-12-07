@@ -6,6 +6,8 @@ import { fromNodeHeaders } from "better-auth/node";
 
 import { auth } from "./auth";
 import { ApiError } from "./errors";
+import { commonSchemas } from "./schemas/common";
+import { meSchemas } from "./schemas/me";
 import { publicRoutes } from "./routes/v1/public";
 import { feedRoutes } from "./routes/v1/feed";
 import { ownerRoutes } from "./routes/v1/owner";
@@ -21,6 +23,13 @@ export async function buildApp(options: BuildOptions = {}) {
   // Code-first contract: route schemas below generate this OpenAPI document,
   // which in turn generates the client types in packages/api-client.
   await app.register(swagger, {
+    // Keep schema $ids as component names (default would emit def-0, def-1...).
+    refResolver: {
+      buildLocalReference(json, _baseUri, _fragment, index) {
+        const id = (json as { $id?: string }).$id;
+        return typeof id === "string" ? id : `def-${index}`;
+      },
+    },
     openapi: {
       info: {
         title: "Social Blogging API",
@@ -34,6 +43,12 @@ export async function buildApp(options: BuildOptions = {}) {
       ],
     },
   });
+
+  // Register shared DTO schemas once; route schemas reference them with
+  // Type.Ref, which is what produces named components in the OpenAPI doc.
+  for (const schema of [...commonSchemas, ...meSchemas]) {
+    app.addSchema(schema);
+  }
 
   // One error shape for every failure: { error: { code, message, fieldErrors? } }
   app.setErrorHandler((error: FastifyError | ApiError, request, reply) => {

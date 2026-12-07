@@ -36,7 +36,7 @@ export async function meRoutes(server: FastifyInstance) {
         summary: "Batched follow/like state for visible authors and articles",
         querystring: RelationshipsQuerySchema,
         response: {
-          200: RelationshipsResponseSchema,
+          200: Type.Ref(RelationshipsResponseSchema),
           ...commonErrorResponses,
         },
       },
@@ -59,7 +59,7 @@ export async function meRoutes(server: FastifyInstance) {
         summary: "Ensure a follow exists (idempotent)",
         params: Type.Object({ authorId: Type.String() }),
         response: {
-          200: FollowingResponseSchema,
+          200: Type.Ref(FollowingResponseSchema),
           ...commonErrorResponses,
         },
       },
@@ -78,7 +78,7 @@ export async function meRoutes(server: FastifyInstance) {
         summary: "Remove a follow if present (idempotent)",
         params: Type.Object({ authorId: Type.String() }),
         response: {
-          200: FollowingResponseSchema,
+          200: Type.Ref(FollowingResponseSchema),
           ...commonErrorResponses,
         },
       },
@@ -96,7 +96,7 @@ export async function meRoutes(server: FastifyInstance) {
         tags: ["me"],
         summary: "Ensure a like exists (idempotent; published articles only)",
         params: Type.Object({ articleId: Type.String() }),
-        response: { 200: LikedResponseSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(LikedResponseSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -112,7 +112,7 @@ export async function meRoutes(server: FastifyInstance) {
         tags: ["me"],
         summary: "Remove a like if present (idempotent)",
         params: Type.Object({ articleId: Type.String() }),
-        response: { 200: LikedResponseSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(LikedResponseSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -128,7 +128,7 @@ export async function meRoutes(server: FastifyInstance) {
         tags: ["me"],
         summary: "Change the signed-in user's handle",
         body: HandleBodySchema,
-        response: { 200: HandleResponseSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(HandleResponseSchema), ...commonErrorResponses },
       },
     },
     async (request) => {

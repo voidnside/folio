@@ -31,7 +31,7 @@ export async function ownerRoutes(server: FastifyInstance) {
         tags: ["owner"],
         summary: "Blogs owned by the signed-in user",
         response: {
-          200: Type.Array(OwnerBlogSummarySchema),
+          200: Type.Array(Type.Ref(OwnerBlogSummarySchema)),
           ...commonErrorResponses,
         },
       },
@@ -50,7 +50,7 @@ export async function ownerRoutes(server: FastifyInstance) {
         summary: "Create a blog (slug set once, never changed)",
         body: BlogCreateBodySchema,
         response: {
-          200: BlogCreateResponseSchema,
+          200: Type.Ref(BlogCreateResponseSchema),
           ...commonErrorResponses,
         },
       },
@@ -69,7 +69,7 @@ export async function ownerRoutes(server: FastifyInstance) {
         summary: "Owned blog with its articles (dashboard view)",
         params: Type.Object({ blogId: Type.String() }),
         response: {
-          200: OwnerBlogDetailSchema,
+          200: Type.Ref(OwnerBlogDetailSchema),
           ...commonErrorResponses,
         },
       },
@@ -88,7 +88,7 @@ export async function ownerRoutes(server: FastifyInstance) {
         summary: "Update blog name/description (slug immutable)",
         params: Type.Object({ blogId: Type.String() }),
         body: BlogUpdateBodySchema,
-        response: { 200: OkResponseSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(OkResponseSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -106,7 +106,7 @@ export async function ownerRoutes(server: FastifyInstance) {
         params: Type.Object({ blogId: Type.String() }),
         body: ArticleBodySchema,
         response: {
-          200: ArticleCreateResponseSchema,
+          200: Type.Ref(ArticleCreateResponseSchema),
           ...commonErrorResponses,
         },
       },
@@ -128,7 +128,7 @@ export async function ownerRoutes(server: FastifyInstance) {
         tags: ["owner"],
         summary: "Article editor state (owner)",
         params: Type.Object({ articleId: Type.String() }),
-        response: { 200: OwnerArticleSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(OwnerArticleSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -146,7 +146,7 @@ export async function ownerRoutes(server: FastifyInstance) {
           "Save article content; published edits take effect immediately",
         params: Type.Object({ articleId: Type.String() }),
         body: ArticleBodySchema,
-        response: { 200: OkResponseSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(OkResponseSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -168,7 +168,7 @@ export async function ownerRoutes(server: FastifyInstance) {
           "Publish (saves provided fields first; empty excerpt falls back to the body)",
         params: Type.Object({ articleId: Type.String() }),
         body: ArticleBodySchema,
-        response: { 200: StatusResponseSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(StatusResponseSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -189,7 +189,7 @@ export async function ownerRoutes(server: FastifyInstance) {
         summary:
           "Return to draft; republishing later sets a new publication date",
         params: Type.Object({ articleId: Type.String() }),
-        response: { 200: StatusResponseSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(StatusResponseSchema), ...commonErrorResponses },
       },
     },
     async (request) => {

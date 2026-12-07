@@ -1,3 +1,5 @@
+import { Type } from "@sinclair/typebox";
+
 import { commonErrorResponses, CursorQuery, cursorPage, ArticleCardSchema } from "../../schemas/common";
 import { requireSession } from "../../hooks/session";
 import { getFeedPage } from "../../services/feed";
@@ -15,7 +17,7 @@ export async function feedRoutes(server: FastifyInstance) {
         tags: ["feed"],
         summary: "Home feed: followed authors' published articles, newest first",
         querystring: CursorQuery,
-        response: { 200: cursorPage(ArticleCardSchema), ...commonErrorResponses },
+        response: { 200: cursorPage(Type.Ref(ArticleCardSchema)), ...commonErrorResponses },
       },
     },
     async (request) => {

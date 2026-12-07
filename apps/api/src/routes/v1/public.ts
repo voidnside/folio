@@ -25,7 +25,7 @@ export async function publicRoutes(server: FastifyInstance) {
         tags: ["public"],
         summary: "Public author profile",
         params: Type.Object({ handle: Type.String() }),
-        response: { 200: AuthorProfileSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(AuthorProfileSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -56,7 +56,7 @@ export async function publicRoutes(server: FastifyInstance) {
         summary: "Published articles by an author, newest first",
         params: Type.Object({ handle: Type.String() }),
         querystring: CursorQuery,
-        response: { 200: cursorPage(ArticleCardSchema), ...commonErrorResponses },
+        response: { 200: cursorPage(Type.Ref(ArticleCardSchema)), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -76,7 +76,7 @@ export async function publicRoutes(server: FastifyInstance) {
         tags: ["public"],
         summary: "Public blog profile",
         params: Type.Object({ slug: Type.String() }),
-        response: { 200: BlogDetailSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(BlogDetailSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -94,7 +94,7 @@ export async function publicRoutes(server: FastifyInstance) {
         summary: "Published articles in a blog, newest first",
         params: Type.Object({ slug: Type.String() }),
         querystring: CursorQuery,
-        response: { 200: cursorPage(ArticleCardSchema), ...commonErrorResponses },
+        response: { 200: cursorPage(Type.Ref(ArticleCardSchema)), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -114,7 +114,7 @@ export async function publicRoutes(server: FastifyInstance) {
         tags: ["public"],
         summary: "Published article detail",
         params: Type.Object({ blogSlug: Type.String(), postSlug: Type.String() }),
-        response: { 200: ArticleDetailSchema, ...commonErrorResponses },
+        response: { 200: Type.Ref(ArticleDetailSchema), ...commonErrorResponses },
       },
     },
     async (request) => {
@@ -134,7 +134,7 @@ export async function publicRoutes(server: FastifyInstance) {
         tags: ["public"],
         summary: "Recent published articles, newest first",
         querystring: CursorQuery,
-        response: { 200: cursorPage(ArticleCardSchema), ...commonErrorResponses },
+        response: { 200: cursorPage(Type.Ref(ArticleCardSchema)), ...commonErrorResponses },
       },
     },
     async (request) => {
