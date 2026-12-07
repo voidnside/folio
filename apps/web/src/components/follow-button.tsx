@@ -36,6 +36,11 @@ export function FollowButton({
       <input type="hidden" name="targetUserId" value={targetUserId} />
       <input type="hidden" name="targetHandle" value={targetHandle} />
       <input type="hidden" name="path" value={`/@${targetHandle}`} />
+      <input
+        type="hidden"
+        name="intent"
+        value={following ? "unfollow" : "follow"}
+      />
       <button
         type="submit"
         className={

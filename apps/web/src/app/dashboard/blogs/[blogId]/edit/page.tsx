@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/session";
-import { getOwnedBlog } from "@/lib/blogs";
+import { apiGet, isNotFound } from "@/lib/api";
+import type { OwnerBlogDetail } from "@/lib/api-types";
 import { BlogForm } from "@/components/blog-form";
 
 export const metadata: Metadata = {
@@ -29,8 +31,15 @@ async function EditBlogContent({
   params: Promise<{ blogId: string }>;
 }) {
   const { blogId } = await params;
-  const session = await requireSession();
-  const blog = await getOwnedBlog(blogId, session.user.id);
+  await requireSession();
+
+  let blog: OwnerBlogDetail;
+  try {
+    blog = await apiGet<OwnerBlogDetail>(`/api/v1/me/blogs/${blogId}`);
+  } catch (err) {
+    if (isNotFound(err)) notFound();
+    throw err;
+  }
 
   return (
     <div className="space-y-6">

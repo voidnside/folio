@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getPublicPost } from "@/lib/public";
+import { apiGet, isNotFound } from "@/lib/api";
+import type { ArticleDetail, Relationships } from "@/lib/api-types";
 import { getSession } from "@/lib/session";
-import { getLikeCount, hasLiked } from "@/lib/social";
 import { formatDate } from "@/lib/format";
 import { Markdown } from "@/components/markdown";
 import { LikeButton } from "@/components/like-button";
@@ -15,20 +15,24 @@ export async function generateMetadata({
   params: Promise<{ blogSlug: string; postSlug: string }>;
 }): Promise<Metadata> {
   const { blogSlug, postSlug } = await params;
-  const post = await getPublicPost(blogSlug, postSlug);
-  if (!post) {
-    return { title: "Article" };
-  }
-  return {
-    title: post.title,
-    description: post.excerpt ?? undefined,
-    openGraph: {
+  try {
+    const post = await apiGet<ArticleDetail>(
+      `/api/v1/blogs/${encodeURIComponent(blogSlug)}/articles/${encodeURIComponent(postSlug)}`,
+    );
+    return {
       title: post.title,
       description: post.excerpt ?? undefined,
-      type: "article",
-      publishedTime: post.publishedAt?.toISOString(),
-    },
-  };
+      openGraph: {
+        title: post.title,
+        description: post.excerpt ?? undefined,
+        type: "article",
+        publishedTime: post.publishedAt ?? undefined,
+      },
+    };
+  } catch (err) {
+    if (isNotFound(err)) return { title: "Article" };
+    throw err;
+  }
 }
 
 export default async function PublicPostPage({
@@ -51,19 +55,29 @@ async function PublicPostContent({
   params: Promise<{ blogSlug: string; postSlug: string }>;
 }) {
   const { blogSlug, postSlug } = await params;
-  // Returns null for drafts and unknown slugs alike: drafts must not be
-  // distinguishable from nonexistent articles on public routes.
-  const post = await getPublicPost(blogSlug, postSlug);
-  if (!post) {
-    notFound();
+
+  let post: ArticleDetail;
+  try {
+    // The API returns404 for drafts and unknown slugs alike: drafts must
+    // not be distinguishable from nonexistent articles on public routes.
+    post = await apiGet<ArticleDetail>(
+      `/api/v1/blogs/${encodeURIComponent(blogSlug)}/articles/${encodeURIComponent(postSlug)}`,
+    );
+  } catch (err) {
+    if (isNotFound(err)) notFound();
+    throw err;
   }
 
   const path = `/b/${post.blog.slug}/${post.slug}`;
   const session = await getSession();
-  const [likeCount, liked] = await Promise.all([
-    getLikeCount(post.id),
-    session ? hasLiked(session.user.id, post.id) : Promise.resolve(false),
-  ]);
+
+  let liked = false;
+  if (session) {
+    const relationships = await apiGet<Relationships>(
+      `/api/v1/me/relationships?postIds=${post.id}`,
+    );
+    liked = relationships.likedArticleIds.includes(post.id);
+  }
 
   return (
     <article className="space-y-6">
@@ -97,11 +111,11 @@ async function PublicPostContent({
       <LikeButton
         postId={post.id}
         path={path}
-        likeCount={likeCount}
+        likeCount={post.likeCount}
         liked={liked}
         signedIn={session !== null}
       />
-      <Markdown>{post.body}</Markdown>
+      <Markdown>{post.bodyMarkdown}</Markdown>
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { FeedPage } from "@/lib/social";
+import type { FeedPage } from "@/lib/api-types";
 import { formatDate } from "@/lib/format";
 
 export function FeedList({

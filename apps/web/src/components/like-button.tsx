@@ -22,6 +22,11 @@ export function LikeButton({
         <form action={toggleLike}>
           <input type="hidden" name="postId" value={postId} />
           <input type="hidden" name="path" value={path} />
+          <input
+            type="hidden"
+            name="intent"
+            value={liked ? "unlike" : "like"}
+          />
           <button
             type="submit"
             className={

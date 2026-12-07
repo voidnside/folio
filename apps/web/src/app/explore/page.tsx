@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { decodeCursor, getExplorePage } from "@/lib/social";
+import { apiGet } from "@/lib/api";
+import { withCursor, type ExplorePage } from "@/lib/api-types";
 import { FeedList } from "@/components/feed-list";
 
 export const metadata: Metadata = {
@@ -27,7 +28,9 @@ async function ExploreContent({
   searchParams: Promise<{ cursor?: string }>;
 }) {
   const { cursor: rawCursor } = await searchParams;
-  const feed = await getExplorePage(decodeCursor(rawCursor));
+  const feed = await apiGet<ExplorePage>(
+    withCursor("/api/v1/explore", rawCursor),
+  );
 
   return (
     <div className="space-y-6">

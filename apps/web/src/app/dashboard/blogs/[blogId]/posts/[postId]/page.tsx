@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/session";
-import { getOwnedBlog, getOwnedPost } from "@/lib/blogs";
+import { apiGet, isNotFound } from "@/lib/api";
+import type { OwnerArticle } from "@/lib/api-types";
 import { formatDate } from "@/lib/format";
 import { PostEditor } from "@/components/post-editor";
 
@@ -30,43 +32,52 @@ async function EditPostContent({
   params: Promise<{ blogId: string; postId: string }>;
 }) {
   const { blogId, postId } = await params;
-  const session = await requireSession();
-  const post = await getOwnedPost(postId, blogId, session.user.id);
-  const blog = await getOwnedBlog(blogId, session.user.id);
+  await requireSession();
+
+  let article: OwnerArticle;
+  try {
+    article = await apiGet<OwnerArticle>(`/api/v1/me/articles/${postId}`);
+  } catch (err) {
+    if (isNotFound(err)) notFound();
+    throw err;
+  }
+  // The article must belong to the blog in the URL, like the previous
+  // blogId-scoped lookup did.
+  if (article.blogId !== blogId) notFound();
 
   return (
     <div className="space-y-6">
       <div className="space-y-1">
         <Link
-          href={`/dashboard/blogs/${blog.id}`}
+          href={`/dashboard/blogs/${article.blog.id}`}
           className="text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50"
         >
-          ← {blog.name}
+          ← {article.blog.name}
         </Link>
         <h1 className="text-2xl font-semibold">
-          {post.status === "DRAFT" ? "Edit article" : "Published article"}
+          {article.status === "DRAFT" ? "Edit article" : "Published article"}
         </h1>
       </div>
 
-      {post.status === "DRAFT" ? (
+      {article.status === "DRAFT" ? (
         <PostEditor
           mode="edit"
-          blogId={blog.id}
-          postId={post.id}
+          blogId={article.blog.id}
+          postId={article.id}
           initial={{
-            title: post.title,
-            slug: post.slug,
-            excerpt: post.excerpt ?? "",
-            body: post.body,
+            title: article.title,
+            slug: article.slug,
+            excerpt: article.excerpt ?? "",
+            body: article.body,
           }}
         />
       ) : (
         <PublishedPostView
-          title={post.title}
-          slug={post.slug}
-          excerpt={post.excerpt}
-          body={post.body}
-          publishedAt={post.publishedAt}
+          title={article.title}
+          slug={article.slug}
+          excerpt={article.excerpt}
+          body={article.body}
+          publishedAt={article.publishedAt}
         />
       )}
     </div>
@@ -84,14 +95,14 @@ function PublishedPostView({
   slug: string;
   excerpt: string | null;
   body: string;
-  publishedAt: Date | null;
+  publishedAt: string | null;
 }) {
   return (
     <div className="space-y-4">
       <div className="rounded-md border border-zinc-200 px-4 py-3 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
-        Published{publishedAt ? ` ${formatDate(publishedAt)}` : ""} at
-        /b/…/{slug}. Editing published articles isn&apos;t available yet — it
-        is an open decision in the product brief.
+        {publishedAt && `Published ${formatDate(publishedAt)} at `}
+        /b/…/{slug}. Editing published articles isn&apos;t available yet —
+        it is an open decision in the product brief.
       </div>
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">{title}</h2>

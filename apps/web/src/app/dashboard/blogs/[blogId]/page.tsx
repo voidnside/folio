@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/session";
-import { getOwnedBlog } from "@/lib/blogs";
+import { apiGet, isNotFound } from "@/lib/api";
+import type { OwnerBlogDetail } from "@/lib/api-types";
 import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -29,8 +31,15 @@ async function BlogContent({
   params: Promise<{ blogId: string }>;
 }) {
   const { blogId } = await params;
-  const session = await requireSession();
-  const blog = await getOwnedBlog(blogId, session.user.id);
+  await requireSession();
+
+  let blog: OwnerBlogDetail;
+  try {
+    blog = await apiGet<OwnerBlogDetail>(`/api/v1/me/blogs/${blogId}`);
+  } catch (err) {
+    if (isNotFound(err)) notFound();
+    throw err;
+  }
 
   return (
     <div className="space-y-6">
@@ -62,19 +71,21 @@ async function BlogContent({
           </div>
         </div>
         {blog.description && (
-          <p className="text-zinc-600 dark:text-zinc-400">{blog.description}</p>
+          <p className="text-zinc-600 dark:text-zinc-400">
+            {blog.description}
+          </p>
         )}
       </div>
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Articles</h2>
-        {blog.posts.length === 0 ? (
+        {blog.articles.length === 0 ? (
           <div className="rounded-md border border-dashed border-zinc-300 px-4 py-10 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
             No articles yet. Write your first one.
           </div>
         ) : (
           <ul className="divide-y divide-zinc-200 rounded-md border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
-            {blog.posts.map((post) => (
+            {blog.articles.map((post) => (
               <li
                 key={post.id}
                 className="flex items-center justify-between px-4 py-3"

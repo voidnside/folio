@@ -4,17 +4,12 @@
 // below follow docs/data-model.md. Re-running `auth generate` overwrites this
 // file — re-apply the domain models afterwards if you do.
 //
-// Two generator outputs keep apps/web and apps/api importing their own local
-// client copy during the migration; neither imports across app boundaries.
-
-generator web {
-  provider = "prisma-client"
-  output   = "../../../apps/web/src/generated/prisma"
-}
+// The API owns the database; this generator output feeds apps/api only.
+// (The web app stopped importing Prisma in Phase 5.)
 
 generator api {
   provider = "prisma-client"
-  output   = "../../../apps/api/src/generated/prisma"
+  output   = "../../apps/api/src/generated/prisma"
 }
 
 datasource db {

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/session";
-import { decodeCursor, getFeedPage } from "@/lib/social";
+import { apiGet } from "@/lib/api";
+import { withCursor, type FeedPage } from "@/lib/api-types";
 import { FeedList } from "@/components/feed-list";
 
 export const metadata: Metadata = {
@@ -28,11 +29,11 @@ async function FeedContent({
 }: {
   searchParams: Promise<{ cursor?: string }>;
 }) {
-  const session = await requireSession();
+  // Auth gate in-page as well as in the proxy (defense in depth).
+  await requireSession();
   const { cursor: rawCursor } = await searchParams;
-  const feed = await getFeedPage(
-    session.user.id,
-    decodeCursor(rawCursor),
+  const feed = await apiGet<FeedPage>(
+    withCursor("/api/v1/feed", rawCursor),
   );
 
   return (

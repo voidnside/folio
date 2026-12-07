@@ -1,44 +1,35 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { apiDelete, apiErrorMessage, apiPost } from "@/lib/api";
+import type { FollowingResponse, LikedResponse } from "@/lib/api-types";
 
-async function requireUserId(): Promise<string | null> {
-  const session = await getSession();
-  return session?.user.id ?? null;
-}
+// The buttons stay simple Server Action forms; the hidden `intent` field
+// (set from the current state in the component) picks the idempotent API
+// method: PUT to ensure the relationship exists, DELETE to remove it.
+// The API owns the rules (self-follow rejection, published-only likes).
 
-// Toggle a follow. Self-follows are ignored. The relationship uniqueness
-// (follower, following) is enforced by the database.
 export async function toggleFollow(formData: FormData): Promise<void> {
-  const userId = await requireUserId();
-  if (!userId) return;
-
   const targetUserId = String(formData.get("targetUserId") ?? "");
   const targetHandle = String(formData.get("targetHandle") ?? "");
   const path = String(formData.get("path") ?? "");
-  if (!targetUserId || targetUserId === userId) return;
+  const intent = String(formData.get("intent") ?? "follow");
+  if (!targetUserId) return;
 
-  const existing = await prisma.authorFollow.findUnique({
-    where: {
-      followerId_followingId: { followerId: userId, followingId: targetUserId },
-    },
-    select: { id: true },
-  });
-
-  if (existing) {
-    await prisma.authorFollow.delete({ where: { id: existing.id } });
-  } else {
-    try {
-      await prisma.authorFollow.create({
-        data: { followerId: userId, followingId: targetUserId },
-      });
-    } catch (err) {
-      // A concurrent duplicate follow is a harmless race: the relationship
-      // already exists.
-      if ((err as { code?: string }).code !== "P2002") throw err;
+  try {
+    if (intent === "unfollow") {
+      await apiDelete<FollowingResponse>(`/api/v1/me/follows/${targetUserId}`);
+    } else {
+      await apiPost<FollowingResponse>(
+        `/api/v1/me/follows/${targetUserId}`,
+        {},
+      );
     }
+  } catch (err) {
+    // Plain forms have no error surface; match the previous silent-return
+    // behavior but leave a trace for debugging.
+    console.error("follow action failed:", apiErrorMessage(err) ?? err);
+    return;
   }
 
   if (path) revalidatePath(path);
@@ -46,35 +37,21 @@ export async function toggleFollow(formData: FormData): Promise<void> {
   if (targetHandle) revalidatePath(`/@${targetHandle}`);
 }
 
-// Toggle a like. Only published posts can be liked; drafts are rejected
-// close to the data regardless of what the UI shows.
 export async function toggleLike(formData: FormData): Promise<void> {
-  const userId = await requireUserId();
-  if (!userId) return;
-
   const postId = String(formData.get("postId") ?? "");
   const path = String(formData.get("path") ?? "");
+  const intent = String(formData.get("intent") ?? "like");
   if (!postId) return;
 
-  const post = await prisma.post.findFirst({
-    where: { id: postId, status: "PUBLISHED" },
-    select: { id: true },
-  });
-  if (!post) return;
-
-  const existing = await prisma.like.findUnique({
-    where: { userId_postId: { userId, postId } },
-    select: { id: true },
-  });
-
-  if (existing) {
-    await prisma.like.delete({ where: { id: existing.id } });
-  } else {
-    try {
-      await prisma.like.create({ data: { userId, postId } });
-    } catch (err) {
-      if ((err as { code?: string }).code !== "P2002") throw err;
+  try {
+    if (intent === "unlike") {
+      await apiDelete<LikedResponse>(`/api/v1/me/likes/${postId}`);
+    } else {
+      await apiPost<LikedResponse>(`/api/v1/me/likes/${postId}`, {});
     }
+  } catch (err) {
+    console.error("like action failed:", apiErrorMessage(err) ?? err);
+    return;
   }
 
   if (path) revalidatePath(path);

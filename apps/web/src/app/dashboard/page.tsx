@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireSession } from "@/lib/session";
-import { getBlogsForUser } from "@/lib/blogs";
+import { apiGet } from "@/lib/api";
+import type { OwnedBlogsPage } from "@/lib/api-types";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -20,7 +21,7 @@ export default function DashboardPage() {
 
 async function DashboardContent() {
   const session = await requireSession();
-  const blogs = await getBlogsForUser(session.user.id);
+  const blogs = await apiGet<OwnedBlogsPage>("/api/v1/me/blogs");
 
   return (
     <div className="space-y-6">
@@ -56,8 +57,8 @@ async function DashboardContent() {
                   {blog.name}
                 </Link>
                 <p className="text-sm text-zinc-500">
-                  /b/{blog.slug} · {blog._count.posts}{" "}
-                  {blog._count.posts === 1 ? "article" : "articles"}
+                  /b/{blog.slug} · {blog.articleCount}{" "}
+                  {blog.articleCount === 1 ? "article" : "articles"}
                 </p>
               </div>
               <Link

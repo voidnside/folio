@@ -1,9 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSession } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
-import { validateHandle } from "@/lib/handle";
+import { apiErrorMessage, apiPatch } from "@/lib/api";
+import type { HandleResponse } from "@/lib/api-types";
 
 export type HandleChangeState = {
   error?: string;
@@ -14,41 +13,15 @@ export async function changeHandle(
   _prev: HandleChangeState,
   formData: FormData,
 ): Promise<HandleChangeState> {
-  // Authorize from the session, never from client input.
-  const session = await getSession();
-  if (!session) {
-    return { error: "You must be signed in." };
-  }
-
-  const result = validateHandle(String(formData.get("handle") ?? ""));
-  if (!result.ok) {
-    return { error: result.error };
-  }
-
-  const existing = await prisma.user.findUnique({
-    where: { handle: result.handle },
-    select: { id: true },
-  });
-  if (existing && existing.id !== session.user.id) {
-    return { error: "That handle is already taken." };
-  }
-  if (existing) {
-    return { success: true };
-  }
-
   try {
-    await prisma.user.update({
-      where: { id: session.user.id },
-      data: { handle: result.handle },
+    await apiPatch<HandleResponse>("/api/v1/me/handle", {
+      handle: String(formData.get("handle") ?? ""),
     });
+    revalidatePath("/", "layout");
+    return { success: true };
   } catch (err) {
-    // Unique-constraint backstop for a concurrent change.
-    if ((err as { code?: string }).code === "P2002") {
-      return { error: "That handle is already taken." };
-    }
+    const message = apiErrorMessage(err);
+    if (message) return { error: message };
     throw err;
   }
-
-  revalidatePath("/", "layout");
-  return { success: true };
 }
