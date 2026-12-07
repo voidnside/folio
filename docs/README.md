@@ -13,6 +13,8 @@ settled.
   sequence.
 - [Data model](./data-model.md) — entities, constraints, proposed indexes,
   and the decisions that would change the schema.
+- [Content lifecycle](./content-lifecycle.md) — draft/publish invariants,
+  editing and slug-change consequences, and the required test cases.
 
 ## Research
 
@@ -20,6 +22,12 @@ settled.
   Better Auth vs Auth.js vs hand-rolled auth, and why Better Auth was picked.
 - [Feed pagination](./research/feed-pagination.md) — cursor vs offset vs
   precomputed feeds for the v1 chronological feeds.
+- [Markdown rendering](./research/markdown-rendering.md) — server-side
+  rendering options and raw-HTML/XSS handling.
+- [Local database](./research/local-database-choice.md) — embedded
+  PostgreSQL vs Docker vs SQLite for development.
+- [Session caching](./research/session-caching-next16.md) — reading Better
+  Auth sessions with Cache Components enabled in Next.js 16.
 
 ## Archive
 

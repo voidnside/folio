@@ -17,10 +17,18 @@ alongside the documentation.
   runtime shape, authentication, feeds, and the implementation sequence.
 - [Data model](docs/data-model.md) — entities, constraints, proposed indexes,
   and the decisions that would change the schema.
+- [Content lifecycle](docs/content-lifecycle.md) — draft/publish invariants,
+  editing and slug-change consequences, and required test cases.
 - [Auth library research](docs/research/auth-library-comparison.md) —
   Better Auth vs Auth.js vs hand-rolled auth, and why Better Auth was picked.
 - [Feed pagination research](docs/research/feed-pagination.md) — cursor vs
   offset vs precomputed feeds for the v1 chronological feeds.
+- [Markdown rendering research](docs/research/markdown-rendering.md) —
+  server-side rendering options and raw-HTML/XSS handling.
+- [Local database research](docs/research/local-database-choice.md) —
+  embedded PostgreSQL vs Docker vs SQLite for development.
+- [Session caching research](docs/research/session-caching-next16.md) —
+  reading Better Auth sessions with Cache Components in Next.js 16.
 - [Initial architecture draft](docs/archive/architecture.md) — the original
   combined product and architecture document, kept for history.
 

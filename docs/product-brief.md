@@ -64,6 +64,54 @@ writing from those authors.
 
 These are proposed route shapes and may change during implementation.
 
+## First-release milestones
+
+The build order is tracked in the
+[implementation sequence](./system-architecture.md#implementation-sequence).
+In product terms, each milestone delivers:
+
+1. **Accounts** — a person can sign up with email and password, verify their
+   email, sign in, and keep a stable author identity.
+2. **Blogs and articles** — an owner can create blogs, write Markdown
+   articles, save drafts, and publish.
+3. **Public reading** — anyone can read author, blog, and article pages
+   without an account; drafts stay hidden.
+4. **Social reading** — signed-in readers can follow authors and like
+   articles, and the home feed and Explore page list published articles,
+   newest first.
+5. **Hardening** — validation, access-control tests, metadata, and
+   accessibility checks.
+
+## Later capabilities
+
+These items are deferred from v1. No design decisions have been recorded for
+them yet; they show where the product is expected to grow:
+
+- Comments and short-form posts.
+- Search, tags, recommendations, and ranked feeds beyond the chronological
+  Explore page.
+- Notifications for follows, likes, and other social activity.
+- Team blogs: invitations and roles beyond single ownership.
+- Custom domains and custom themes.
+- A precomputed feed pipeline, to be revisited only if the direct database
+  query stops scaling (see the
+  [feed pagination note](./research/feed-pagination.md)).
+
+## Success criteria
+
+The first release is useful when:
+
+- An owner can create a blog and publish a Markdown article, and a reader can
+  open that article without an account.
+- Drafts never appear on public routes, in feeds, or to other accounts.
+- A signed-in reader can follow an author, like an article, and see a
+  chronological feed of published writing from the authors they follow.
+- Explore shows recent public articles without requiring sign-in.
+- Every write against a blog is limited to that blog's owner.
+
+Validation errors and access denials should be reported clearly rather than
+failing silently.
+
 ## Open decisions
 
 These decisions are intentionally not treated as settled:
@@ -71,6 +119,7 @@ These decisions are intentionally not treated as settled:
 - Handle rules, including whether handles can be changed.
 - Whether articles support cover and inline images in v1.
 - Whether edits to published articles take effect immediately.
+- Whether a published article can be unpublished (returned to draft).
 - Basic report/block behavior for a public social platform.
 - Blog customization, like-count visibility, and deletion behavior.
 - Whether changing a post slug creates a redirect.
