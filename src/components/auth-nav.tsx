@@ -7,7 +7,7 @@ import { SignOutButton } from "./sign-out-button";
 // prerender with Cache Components enabled.
 export function AuthNav() {
   return (
-    <Suspense fallback={<span className="text-sm text-zinc-400">…</span>}>
+    <Suspense fallback={<span className="text-sm text-zinc-500">…</span>}>
       <AuthNavContent />
     </Suspense>
   );

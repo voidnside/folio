@@ -8,9 +8,26 @@ import { isFollowing } from "@/lib/social";
 import { formatDate } from "@/lib/format";
 import { FollowButton } from "@/components/follow-button";
 
-export const metadata: Metadata = {
-  title: "Author",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ handle: string }>;
+}): Promise<Metadata> {
+  const { handle } = await params;
+  const author = await getPublicAuthor(handle);
+  if (!author) {
+    return { title: "Author" };
+  }
+  return {
+    title: `${author.name} (@${author.handle})`,
+    description: `Published articles and blogs by ${author.name}.`,
+    openGraph: {
+      title: `${author.name} (@${author.handle})`,
+      description: `Published articles and blogs by ${author.name}.`,
+      type: "profile",
+    },
+  };
+}
 
 // Public author profile. The browser URL is /@handle (see the rewrite in
 // next.config.ts); this segment only exists because "@..." folders are

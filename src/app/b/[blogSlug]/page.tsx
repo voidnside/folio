@@ -5,9 +5,26 @@ import { Suspense } from "react";
 import { getPublicBlog } from "@/lib/public";
 import { formatDate } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "Blog",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ blogSlug: string }>;
+}): Promise<Metadata> {
+  const { blogSlug } = await params;
+  const blog = await getPublicBlog(blogSlug);
+  if (!blog) {
+    return { title: "Blog" };
+  }
+  return {
+    title: blog.name,
+    description: blog.description ?? undefined,
+    openGraph: {
+      title: blog.name,
+      description: blog.description ?? undefined,
+      type: "website",
+    },
+  };
+}
 
 export default async function PublicBlogPage({
   params,

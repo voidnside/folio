@@ -9,9 +9,27 @@ import { formatDate } from "@/lib/format";
 import { Markdown } from "@/components/markdown";
 import { LikeButton } from "@/components/like-button";
 
-export const metadata: Metadata = {
-  title: "Article",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ blogSlug: string; postSlug: string }>;
+}): Promise<Metadata> {
+  const { blogSlug, postSlug } = await params;
+  const post = await getPublicPost(blogSlug, postSlug);
+  if (!post) {
+    return { title: "Article" };
+  }
+  return {
+    title: post.title,
+    description: post.excerpt ?? undefined,
+    openGraph: {
+      title: post.title,
+      description: post.excerpt ?? undefined,
+      type: "article",
+      publishedTime: post.publishedAt?.toISOString(),
+    },
+  };
+}
 
 export default async function PublicPostPage({
   params,

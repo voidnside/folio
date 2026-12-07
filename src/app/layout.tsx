@@ -30,6 +30,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-zinc-950 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        >
+          Skip to content
+        </a>
         <header className="border-b border-zinc-200 dark:border-zinc-800">
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-6 py-4">
             <Link
@@ -57,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           </div>
         </header>
-        <div className="flex flex-1 flex-col">{children}</div>
+        <div id="content" className="flex flex-1 flex-col">{children}</div>
       </body>
     </html>
   );
