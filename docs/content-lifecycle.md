@@ -1,9 +1,9 @@
 # Content lifecycle
 
-**Status:** Describes intended v1 behavior. Draft and publish behavior matches
-the v1 scope; editing, slug-change, and deletion rules remain open decisions
-in the [product brief](./product-brief.md#open-decisions). Most of this lands
-in milestones 2–3 and is not implemented yet.
+**Status:** Draft and publish flows are implemented (milestone 2); public
+rendering lands in milestone 3. Editing published articles and deletion
+remain open decisions (see the
+[product brief](./product-brief.md#open-decisions)).
 
 ## Invariants
 
@@ -48,12 +48,18 @@ in milestones 2–3 and is not implemented yet.
 ## Editing a published article
 
 Open decision: whether edits to a published article take effect immediately
-or go through some delay or review. Until that is settled, this document does
-not specify the behavior, and implementation should not silently pick one.
+or go through some delay or review. Until that is settled, the dashboard does
+not allow editing published articles — only drafts are editable — and this
+document does not specify the behavior.
 
 ## Slug changes
 
-Open decision: whether changing an article's slug redirects the old URL.
+Slugs are set once, when the article is created, and cannot be changed in v1
+(settled). The redirect question below therefore only becomes live if slug
+editing is ever introduced.
+
+Open decision: if slugs ever become editable, whether changing an article's
+slug redirects the old URL.
 
 What is already determined: slugs stay unique within the blog, and without a
 redirect rule the old URL stops resolving as soon as the slug changes. That

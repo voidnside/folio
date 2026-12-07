@@ -53,6 +53,11 @@ writing from those authors.
 - Handles identify authors at `/@{handle}`: 3–24 characters of lowercase
   letters, digits, and underscores, stored lowercase. Handles are unique and
   owners can change theirs.
+- Blog and article slugs are set when the content is created (auto-generated
+  from the name or title, adjustable for blogs before saving) and don't
+  change afterwards.
+- An article's excerpt is optional; publishing with an empty excerpt uses the
+  first ~200 characters of the body.
 
 ## Routes
 
