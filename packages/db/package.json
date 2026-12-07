@@ -1,0 +1,17 @@
+{
+  "name": "db",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "generate": "prisma generate",
+    "db:push": "prisma db push",
+    "migrate": "prisma migrate dev",
+    "migrate:status": "prisma migrate status",
+    "migrate:resolve": "prisma migrate resolve",
+    "studio": "prisma studio"
+  },
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "prisma": "7.10.1"
+  }
+}

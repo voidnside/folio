@@ -1,8 +1,7 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { auth } from "@/lib/auth";
+import { getSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { validateHandle } from "@/lib/handle";
 
@@ -16,9 +15,7 @@ export async function changeHandle(
   formData: FormData,
 ): Promise<HandleChangeState> {
   // Authorize from the session, never from client input.
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getSession();
   if (!session) {
     return { error: "You must be signed in." };
   }

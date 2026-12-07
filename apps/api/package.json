@@ -4,8 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "echo 'API app: implemented in migration Phase 3' && exit 1",
-    "build": "echo 'API app: implemented in migration Phase 3' && exit 1",
-    "test": "echo 'API app: implemented in migration Phase 3' && exit 1"
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@better-auth/prisma-adapter": "^1.7.29",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.29",
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

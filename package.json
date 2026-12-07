@@ -7,20 +7,19 @@
     "build": "pnpm --dir apps/web build",
     "lint": "pnpm --dir apps/web lint",
     "test": "pnpm --dir apps/web test",
-    "postinstall": "prisma generate",
+    "postinstall": "pnpm --dir packages/db generate",
     "db:start": "node scripts/db.mjs",
-    "db:push": "prisma db push",
-    "db:migrate": "prisma migrate dev",
-    "db:generate": "prisma generate",
-    "db:studio": "prisma studio"
+    "db:push": "pnpm --dir packages/db db:push",
+    "db:migrate": "pnpm --dir packages/db migrate",
+    "db:status": "pnpm --dir packages/db migrate:status",
+    "db:generate": "pnpm --dir packages/db generate",
+    "db:studio": "pnpm --dir packages/db studio"
   },
   "dependencies": {
-    "dotenv": "^18.0.10",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "embedded-postgres": "18.7.0-beta.19",
-    "prisma": "7.10.1"
+    "embedded-postgres": "18.7.0-beta.19"
   },
   "packageManager": "pnpm@12.26.0"
 }

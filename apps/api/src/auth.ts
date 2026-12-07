@@ -1,10 +1,18 @@
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { prisma } from "./prisma";
-import { validateHandle } from "./handle";
 
+import { prisma } from "./db";
+import { validateHandle } from "./domain/handle";
+
+const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
+
+// The API is the auth authority. Browser requests reach it through the web
+// app's same-origin /api rewrite (or directly in tests), so BETTER_AUTH_URL
+// in .env stays pointed at the web origin — verification links and redirects
+// must land there.
 export const auth = betterAuth({
+  trustedOrigins: [webOrigin],
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -14,7 +22,7 @@ export const auth = betterAuth({
   },
   emailVerification: {
     // Development stand-in for email delivery: the verification link is
-    // printed to the server log until an SMTP provider is configured.
+    // printed to the API server log until an SMTP provider is configured.
     sendVerificationEmail: async ({ user, url }) => {
       console.log(`[auth] Verification link for ${user.email}: ${url}`);
     },

@@ -1,7 +1,14 @@
 import { createAuthClient } from "better-auth/react";
 import { inferAdditionalFields } from "better-auth/client/plugins";
-import type { auth } from "@/lib/auth";
 
+// The browser talks to the API's Better Auth endpoints through the web app's
+// same-origin /api rewrite, so no baseURL is needed.
 export const authClient = createAuthClient({
-  plugins: [inferAdditionalFields<typeof auth>()],
+  plugins: [
+    inferAdditionalFields({
+      user: {
+        handle: { type: "string" },
+      },
+    }),
+  ],
 });
