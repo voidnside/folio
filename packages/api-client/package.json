@@ -1,0 +1,7 @@
+{
+  "name": "@social-blogging/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Generated OpenAPI client for the Social Blogging API (populated in migration Phase 3+)"
+}

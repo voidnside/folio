@@ -1,0 +1,11 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo 'API app: implemented in migration Phase 3' && exit 1",
+    "build": "echo 'API app: implemented in migration Phase 3' && exit 1",
+    "test": "echo 'API app: implemented in migration Phase 3' && exit 1"
+  }
+}
