@@ -1,7 +1,7 @@
 # Content lifecycle
 
-**Status:** Draft and publish flows are implemented (milestone 2); public
-rendering lands in milestone 3. Editing published articles and deletion
+**Status:** Draft and publish flows (milestone 2) and public rendering
+(milestone 3) are implemented. Editing published articles and deletion
 remain open decisions (see the
 [product brief](./product-brief.md#open-decisions)).
 

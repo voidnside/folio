@@ -5,10 +5,10 @@ can own multiple blogs, publish articles, follow authors, and read a feed of
 writing from those authors.
 
 This repository is in **early implementation**: accounts, email+password
-authentication with email verification, handles, and blog/article management
-with draft and publish flows all work end-to-end. Public pages, feeds, and
-likes come next. Product rules continue to settle alongside the
-documentation.
+authentication with email verification, handles, blog/article management
+with draft and publish flows, and public author, blog, and article pages all
+work end-to-end. Follows, likes, and feeds come next. Product rules continue
+to settle alongside the documentation.
 
 ## Documentation
 

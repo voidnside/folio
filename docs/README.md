@@ -1,9 +1,9 @@
 # Ecom documentation
 
 Documentation for the Ecom project. The project is in early implementation:
-accounts, authentication, and blog/article management work end-to-end, while
-public pages and feeds come next. Product rules continue to settle alongside
-the docs.
+accounts, authentication, blog/article management, and public pages work
+end-to-end, while follows, likes, and feeds come next. Product rules continue
+to settle alongside the docs.
 
 ## Documents
 

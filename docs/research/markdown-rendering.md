@@ -1,10 +1,9 @@
 # Research: Markdown rendering and sanitization
 
 **Date:** 2026-12-07
-**Status:** Proposed direction — server-side rendering with raw HTML disabled
-or sanitized, as already required by the
-[safeguards](../system-architecture.md#content-safeguards). The specific
-library has not been chosen.
+**Status:** Decision recorded — **react-markdown + remark-gfm** (selected
+2026-12-07 for milestone 3). Raw HTML stays disabled: HTML in the source
+renders as literal text, verified with a test article.
 
 ## Question
 
@@ -56,5 +55,11 @@ pages?
 Render Markdown on the server as part of the page, using a pipeline that does
 not pass raw HTML through by default (option 1), or one with an explicit
 sanitizer (option 2). Both satisfy the safeguard; the trade-off is raw-HTML
-embeds versus sanitizer-maintenance risk. The concrete library is chosen when
-article management is built (milestone 2) and should be recorded here then.
+embeds versus sanitizer-maintenance risk.
+
+**Selected: option 1, react-markdown with remark-gfm** (milestone 3). It
+renders to React elements with no raw-HTML path at all, so there is no
+sanitizer configuration to maintain, and GFM covers tables and strikethrough.
+A test article confirmed `<script>` in the source renders as escaped text
+while bold, strikethrough, and tables render correctly. If controlled inline
+HTML embeds ever become a requirement, revisit option 2.
