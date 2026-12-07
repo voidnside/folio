@@ -1,0 +1,200 @@
+import { Type } from "@sinclair/typebox";
+import type { FastifyInstance } from "fastify";
+import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
+
+import { requireSession } from "../../hooks/session";
+import { commonErrorResponses } from "../../schemas/common";
+import {
+  ArticleBodySchema,
+  ArticleCreateResponseSchema,
+  BlogCreateBodySchema,
+  BlogCreateResponseSchema,
+  BlogUpdateBodySchema,
+  OwnerArticleSchema,
+  OwnerBlogDetailSchema,
+  OwnerBlogSummarySchema,
+  OkResponseSchema,
+  StatusResponseSchema,
+} from "../../schemas/me";
+import * as owner from "../../services/owner";
+
+// Owner operations under /api/v1/me. Every handler authorizes through the
+// session and scopes the query to the owner — no client-supplied ownership.
+
+export async function ownerRoutes(server: FastifyInstance) {
+  const app = server.withTypeProvider<TypeBoxTypeProvider>();
+
+  app.get(
+    "/api/v1/me/blogs",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Blogs owned by the signed-in user",
+        response: {
+          200: Type.Array(OwnerBlogSummarySchema),
+          ...commonErrorResponses,
+        },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.listBlogs(session.user.id);
+    },
+  );
+
+  app.post(
+    "/api/v1/me/blogs",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Create a blog (slug set once, never changed)",
+        body: BlogCreateBodySchema,
+        response: {
+          200: BlogCreateResponseSchema,
+          ...commonErrorResponses,
+        },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.createBlog(session.user.id, request.body);
+    },
+  );
+
+  app.get(
+    "/api/v1/me/blogs/:blogId",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Owned blog with its articles (dashboard view)",
+        params: Type.Object({ blogId: Type.String() }),
+        response: {
+          200: OwnerBlogDetailSchema,
+          ...commonErrorResponses,
+        },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.getOwnedBlog(request.params.blogId, session.user.id);
+    },
+  );
+
+  app.patch(
+    "/api/v1/me/blogs/:blogId",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Update blog name/description (slug immutable)",
+        params: Type.Object({ blogId: Type.String() }),
+        body: BlogUpdateBodySchema,
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.updateBlog(request.params.blogId, session.user.id, request.body);
+    },
+  );
+
+  app.post(
+    "/api/v1/me/blogs/:blogId/articles",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Create a draft article (slug set once)",
+        params: Type.Object({ blogId: Type.String() }),
+        body: ArticleBodySchema,
+        response: {
+          200: ArticleCreateResponseSchema,
+          ...commonErrorResponses,
+        },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.createArticle(
+        request.params.blogId,
+        session.user.id,
+        request.body,
+      );
+    },
+  );
+
+  app.get(
+    "/api/v1/me/articles/:articleId",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Article editor state (owner)",
+        params: Type.Object({ articleId: Type.String() }),
+        response: { 200: OwnerArticleSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.getOwnedArticle(request.params.articleId, session.user.id);
+    },
+  );
+
+  app.patch(
+    "/api/v1/me/articles/:articleId",
+    {
+      schema: {
+        tags: ["owner"],
+        summary:
+          "Save article content; published edits take effect immediately",
+        params: Type.Object({ articleId: Type.String() }),
+        body: ArticleBodySchema,
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.saveArticle(
+        request.params.articleId,
+        session.user.id,
+        request.body,
+      );
+    },
+  );
+
+  app.post(
+    "/api/v1/me/articles/:articleId/publish",
+    {
+      schema: {
+        tags: ["owner"],
+        summary:
+          "Publish (saves provided fields first; empty excerpt falls back to the body)",
+        params: Type.Object({ articleId: Type.String() }),
+        body: ArticleBodySchema,
+        response: { 200: StatusResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.publishArticle(
+        request.params.articleId,
+        session.user.id,
+        request.body,
+      );
+    },
+  );
+
+  app.post(
+    "/api/v1/me/articles/:articleId/unpublish",
+    {
+      schema: {
+        tags: ["owner"],
+        summary:
+          "Return to draft; republishing later sets a new publication date",
+        params: Type.Object({ articleId: Type.String() }),
+        response: { 200: StatusResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.unpublishArticle(request.params.articleId, session.user.id);
+    },
+  );
+}
