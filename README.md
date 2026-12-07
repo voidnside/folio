@@ -4,10 +4,11 @@ Ecom is a social publishing network centered on long-form blog articles. People
 can own multiple blogs, publish articles, follow authors, and read a feed of
 writing from those authors.
 
-This repository is in **early implementation**: accounts, email+password
-authentication with email verification, handles, blog/article management
-with draft and publish flows, and public author, blog, and article pages all
-work end-to-end. Follows, likes, and feeds come next. Product rules continue
+This repository is in **early implementation**: accounts, authentication,
+blog/article management with draft and publish flows, public author, blog,
+and article pages, and the social layer (follows, likes, home feed, Explore)
+all work end-to-end. The final hardening step — validation and access-control
+tests, metadata, and accessibility checks — is next. Product rules continue
 to settle alongside the documentation.
 
 ## Documentation

@@ -1,9 +1,9 @@
 # System architecture
 
-**Status:** Milestones 1–3 (accounts/identity, blog/article management, and
-public author/blog/article pages) are implemented and verified. Product rules
-live in the [product brief](./product-brief.md); data shape lives in the
-[data model](./data-model.md).
+**Status:** Milestones 1–4 (accounts/identity, blog/article management,
+public pages, and follows/likes/feeds) are implemented and verified. Product
+rules live in the [product brief](./product-brief.md); data shape lives in
+the [data model](./data-model.md).
 
 ## Accepted decisions
 
@@ -78,5 +78,5 @@ The product-level decisions that remain open are listed in the
 2. Add blog and article management, including draft and publish behavior.
    *(complete)*
 3. Build public author, blog, and article pages. *(complete)*
-4. Add author follows, likes, the home feed, and Explore.
+4. Add author follows, likes, the home feed, and Explore. *(complete)*
 5. Add validation, access-control tests, metadata, and accessibility checks.

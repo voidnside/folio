@@ -58,6 +58,9 @@ writing from those authors.
   change afterwards.
 - An article's excerpt is optional; publishing with an empty excerpt uses the
   first ~200 characters of the body.
+- Like counts are public on the article page; liking itself requires
+  sign-in.
+- The home feed (`/feed`) requires sign-in; Explore (`/explore`) is public.
 
 ## Routes
 
@@ -128,5 +131,5 @@ These decisions are intentionally not treated as settled:
 - Whether edits to published articles take effect immediately.
 - Whether a published article can be unpublished (returned to draft).
 - Basic report/block behavior for a public social platform.
-- Blog customization, like-count visibility, and deletion behavior.
+- Blog customization and deletion behavior.
 - Whether changing a post slug creates a redirect.
