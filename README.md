@@ -4,10 +4,10 @@ Ecom is a social publishing network centered on long-form blog articles. People
 can own multiple blogs, publish articles, follow authors, and read a feed of
 writing from those authors.
 
-This repository is in the **foundation implementation phase**: the Next.js app
-scaffold exists, and the database, authentication, and user identity are being
-wired up. It is not yet the complete product; product rules continue to settle
-alongside the documentation.
+This repository is in **early implementation**: accounts, email+password
+authentication with email verification, handles, and the dashboard shell work
+end-to-end. Blogs, articles, and feeds are not built yet. Product rules
+continue to settle alongside the documentation.
 
 ## Documentation
 
@@ -55,10 +55,12 @@ Requires Node.js 24 and pnpm (the exact pnpm version is pinned in
 
 ```sh
 pnpm install
+pnpm db:start    # embedded PostgreSQL — keep it running
+pnpm db:push     # apply the Prisma schema (first run)
 pnpm dev
 ```
 
-The app runs on http://localhost:3000. Database and authentication setup are
-part of the foundation work described in the
-[implementation sequence](docs/system-architecture.md#implementation-sequence);
-until that lands, the app has no working database yet.
+The app runs on http://localhost:3000. In development, email verification
+links are printed to the `pnpm dev` server console until an SMTP provider is
+configured. After schema changes, run `pnpm db:generate` to refresh the
+Prisma client (`pnpm db:push` applies schema changes to the database).

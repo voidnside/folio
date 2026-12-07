@@ -1,8 +1,10 @@
 # Research: session reads with Next.js Cache Components
 
 **Date:** 2026-12-07
-**Status:** Proposed direction, to be validated while building milestone 1
-(accounts and authentication). One question below is explicitly unresolved.
+**Status:** Validated during milestone 1 — the plain request-time read
+shipped, and sign-out was verified to take effect immediately. The
+`use cache: private` helper was not adopted; it remains optional future work
+if authenticated navigations need to feel faster.
 
 ## Question
 

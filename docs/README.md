@@ -1,8 +1,8 @@
 # Ecom documentation
 
-Documentation for the Ecom project. The project is in the early implementation
-stage: the app foundation is being built while product rules are still being
-settled.
+Documentation for the Ecom project. The project is in early implementation:
+accounts and authentication are working end-to-end, while blogs, articles,
+and feeds come next. Product rules continue to settle alongside the docs.
 
 ## Documents
 

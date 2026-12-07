@@ -1,6 +1,7 @@
 # System architecture
 
-**Status:** Foundation implementation in progress. Product rules live in the
+**Status:** Milestone 1 (accounts, authentication, and user identity) is
+implemented and verified. Product rules live in the
 [product brief](./product-brief.md); data shape lives in the
 [data model](./data-model.md).
 
@@ -73,7 +74,7 @@ The product-level decisions that remain open are listed in the
 ## Implementation sequence
 
 1. Establish the app and database foundation, authentication, and user
-   identity. *(in progress)*
+   identity. *(complete)*
 2. Add blog and article management, including draft and publish behavior.
 3. Build public author, blog, and article pages.
 4. Add author follows, likes, the home feed, and Explore.

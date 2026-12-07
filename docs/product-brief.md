@@ -50,6 +50,9 @@ writing from those authors.
   blogs and articles.
 - Sign-in uses email and password with email verification. Social login is
   deferred beyond v1.
+- Handles identify authors at `/@{handle}`: 3–24 characters of lowercase
+  letters, digits, and underscores, stored lowercase. Handles are unique and
+  owners can change theirs.
 
 ## Routes
 
@@ -116,7 +119,6 @@ failing silently.
 
 These decisions are intentionally not treated as settled:
 
-- Handle rules, including whether handles can be changed.
 - Whether articles support cover and inline images in v1.
 - Whether edits to published articles take effect immediately.
 - Whether a published article can be unpublished (returned to draft).

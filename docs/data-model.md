@@ -17,8 +17,9 @@ not yet finalized.
 
 - Account and author identity: id, name, email (unique), email-verified flag,
   handle, created and updated timestamps.
-- `handle` backs the `/@{handle}` author route and is unique. Handle rules,
-  including whether a handle can be changed, are an open decision.
+- `handle` backs the `/@{handle}` author route and is unique: 3–24
+  characters of lowercase letters, digits, and underscores, stored lowercase.
+  Owners may change their handle.
 - Authentication storage — sessions, credential records, and verification
   tokens — lives in tables managed by Better Auth and references this same
   user record. There is no separate auth user.
@@ -67,7 +68,6 @@ not yet finalized.
 
 ## Open decisions that change this model
 
-- Handle rules — mutability, reserved words, and length limits for `handle`.
 - Images in v1 — cover and inline images would add media fields or a media
   table.
 - Report/block — would add relationship tables and possibly post visibility
