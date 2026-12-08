@@ -219,8 +219,40 @@ export const RevisionItemSchema = Type.Object(
   { $id: "RevisionItem" },
 );
 
+
+
+export const PurgeBodySchema = Type.Object({
+  password: Type.String({ description: "Re-authentication (settled rule)" }),
+});
+
+export const TrashSchema = Type.Object(
+  {
+    blogs: Type.Array(
+      Type.Object({
+        id: Type.String(),
+        name: Type.String(),
+        slug: Type.String(),
+        deletedAt: Type.Union([Type.String(), Type.Null()]),
+      }),
+    ),
+    articles: Type.Array(
+      Type.Object({
+        id: Type.String(),
+        title: Type.String(),
+        slug: Type.String(),
+        deletedAt: Type.Union([Type.String(), Type.Null()]),
+        blogId: Type.String(),
+        blogName: Type.String(),
+        blogSlug: Type.String(),
+      }),
+    ),
+  },
+  { $id: "Trash" },
+);
+
 // Registered once in app.ts; route schemas reference these with Type.Ref.
 export const meSchemas = [
+  TrashSchema,
   InboxItemSchema,
   SessionItemSchema,
   RevokedResponseSchema,

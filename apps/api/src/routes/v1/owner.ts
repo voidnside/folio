@@ -15,6 +15,8 @@ import {
   OwnerBlogSummarySchema,
   OkResponseSchema,
   RevisionItemSchema,
+  PurgeBodySchema,
+  TrashSchema,
   StatusResponseSchema,
 } from "../../schemas/me";
 import * as owner from "../../services/owner";
@@ -237,14 +239,19 @@ export async function ownerRoutes(server: FastifyInstance) {
       schema: {
         tags: ["owner"],
         summary:
-          "Permanently delete an article; its slug becomes an unusable tombstone",
+          "Permanently delete an article; its slug becomes an unusable tombstone (password re-auth required)",
         params: Type.Object({ articleId: Type.String() }),
+        body: PurgeBodySchema,
         response: { 200: OkResponseSchema, ...commonErrorResponses },
       },
     },
     async (request) => {
       const session = await requireSession(request);
-      return owner.purgeArticle(request.params.articleId, session.user.id);
+      return owner.purgeArticle(
+        request.params.articleId,
+        session.user.id,
+        request.body.password,
+      );
     },
   );
 
@@ -286,14 +293,19 @@ export async function ownerRoutes(server: FastifyInstance) {
       schema: {
         tags: ["owner"],
         summary:
-          "Permanently delete a blog and its articles; slugs become tombstones",
+          "Permanently delete a blog and its articles; slugs become tombstones (password re-auth required)",
         params: Type.Object({ blogId: Type.String() }),
+        body: PurgeBodySchema,
         response: { 200: OkResponseSchema, ...commonErrorResponses },
       },
     },
     async (request) => {
       const session = await requireSession(request);
-      return owner.purgeBlog(request.params.blogId, session.user.id);
+      return owner.purgeBlog(
+        request.params.blogId,
+        session.user.id,
+        request.body.password,
+      );
     },
   );
 
@@ -337,6 +349,21 @@ export async function ownerRoutes(server: FastifyInstance) {
         request.params.revisionId,
         session.user.id,
       );
+    },
+  );
+
+  app.get(
+    "/api/v1/me/trash",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Everything this account has soft-deleted (restore/purge from here)",
+        response: { 200: Type.Ref(TrashSchema), ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.listTrash(session.user.id);
     },
   );
 }

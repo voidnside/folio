@@ -30,6 +30,9 @@ export type HandleResponse = components["schemas"]["HandleResponse"];
 // List/page responses
 export type FeedPage = Ok200<paths["/api/v1/feed"]["get"]>;
 export type ExplorePage = Ok200<paths["/api/v1/explore"]["get"]>;
+export type InboxPage = Ok200<paths["/api/v1/me/notifications"]["get"]>;
+export type Trash = components["schemas"]["Trash"];
+export type SessionItem = components["schemas"]["SessionItem"];
 export type AuthorArticlesPage = Ok200<
   paths["/api/v1/authors/{handle}/articles"]["get"]
 >;

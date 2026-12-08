@@ -158,3 +158,20 @@ export async function getExplore(rawCursor?: string) {
   const page = buildPage(rows);
   return { items: page.items.map(toCard), nextCursor: page.nextCursor };
 }
+
+// Old-handle resolution: /@old-handle pages call this before giving up, so
+// a changed handle keeps its old links working (aliases are reserved for the
+// life of the account).
+export async function resolveHandle(fromHandle: string) {
+  const alias = await prisma.handleAlias.findUnique({
+    where: { fromHandle },
+    select: { userId: true },
+  });
+  if (!alias) return null;
+  const user = await prisma.user.findUnique({
+    where: { id: alias.userId },
+    select: { handle: true },
+  });
+  if (!user) return null; // account deleted: aliases were released
+  return { handle: user.handle };
+}

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { apiErrorMessage, apiPatch, apiPost } from "@/lib/api";
+import { apiDelete, apiErrorMessage, apiPatch, apiPost } from "@/lib/api";
 import type {
   ArticleCreateResponse,
   BlogCreateResponse,
@@ -109,5 +109,43 @@ export async function savePost(
     const message = apiErrorMessage(err);
     if (message) return { error: message };
     throw err;
+  }
+}
+
+// Soft delete (moves to Trash; restorable). No password needed — only
+// permanent purge requires re-authentication.
+export async function deleteBlog(formData: FormData): Promise<void> {
+  const blogId = String(formData.get("blogId") ?? "");
+  if (!blogId) return;
+  try {
+    await apiDelete(`/api/v1/me/blogs/${blogId}`);
+    revalidatePath("/dashboard");
+    redirect("/dashboard");
+  } catch (err) {
+    const message = apiErrorMessage(err);
+    if (message) {
+      console.error("delete blog failed:", message);
+      return;
+    }
+    throw err; // never swallow redirect()
+  }
+}
+
+export async function deleteArticle(formData: FormData): Promise<void> {
+  const articleId = String(formData.get("articleId") ?? "");
+  const blogId = String(formData.get("blogId") ?? "");
+  if (!articleId) return;
+  try {
+    await apiDelete(`/api/v1/me/articles/${articleId}`);
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/blogs/${blogId}`);
+    redirect(`/dashboard/blogs/${blogId}`);
+  } catch (err) {
+    const message = apiErrorMessage(err);
+    if (message) {
+      console.error("delete article failed:", message);
+      return;
+    }
+    throw err; // never swallow redirect()
   }
 }

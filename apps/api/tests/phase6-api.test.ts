@@ -258,12 +258,31 @@ describe("soft delete, restore, purge, tombstones", () => {
     });
     expect(ownerView.statusCode).toBe(404);
 
+    const trash = await app.inject({
+      url: "/api/v1/me/trash",
+      headers: { cookie: authorCookie },
+    });
+    expect(trash.statusCode).toBe(200);
+    expect(
+      trash.json().articles.some(
+        (a: { id: string }) => a.id === articleId,
+      ),
+    ).toBe(true);
+
     const restore = await app.inject({
       method: "POST",
       url: `/api/v1/me/articles/${articleId}/restore`,
       headers: { cookie: authorCookie },
     });
     expect(restore.statusCode).toBe(200);
+
+    const trashAfter = await app.inject({
+      url: "/api/v1/me/trash",
+      headers: { cookie: authorCookie },
+    });
+    expect(
+      trashAfter.json().articles.some((a: { id: string }) => a.id === articleId),
+    ).toBe(false);
 
     const back = await app.inject({
       url: `/api/v1/blogs/rev-blog-${suffix}/articles/revision-piece`,
@@ -272,10 +291,20 @@ describe("soft delete, restore, purge, tombstones", () => {
   });
 
   it("purging an article reserves its slug forever", async () => {
+    const wrongPassword = await app.inject({
+      method: "POST",
+      url: `/api/v1/me/articles/${articleId}/purge`,
+      headers: { cookie: authorCookie },
+      payload: { password: "not-the-password" },
+    });
+    expect(wrongPassword.statusCode).toBe(400);
+    expect(wrongPassword.json().error.message).toBe("Incorrect password.");
+
     const purge = await app.inject({
       method: "POST",
       url: `/api/v1/me/articles/${articleId}/purge`,
       headers: { cookie: authorCookie },
+      payload: { password: "password123" },
     });
     expect(purge.statusCode).toBe(200);
 
@@ -334,6 +363,7 @@ describe("soft delete, restore, purge, tombstones", () => {
       method: "POST",
       url: `/api/v1/me/blogs/${blogId}/purge`,
       headers: { cookie: authorCookie },
+      payload: { password: "password123" },
     });
     expect(purge.statusCode).toBe(200);
 
@@ -407,7 +437,7 @@ describe("handle aliases", () => {
     expect(signUp.statusCode).toBe(400);
     expect(signUp.json().message).toBe("That handle is already taken.");
 
-    // Change the fixture author's handle back for the remaining tests.
+    // Change back first: now the temp handle is an alias of the current one.
     const back = await app.inject({
       method: "PATCH",
       url: "/api/v1/me/handle",
@@ -415,6 +445,13 @@ describe("handle aliases", () => {
       payload: { handle: authorHandle },
     });
     expect(back.statusCode).toBe(200);
+
+    // The retired temp handle resolves to the current handle via the API.
+    const resolved = await app.inject({
+      url: `/api/v1/handles/${tempHandle}`,
+    });
+    expect(resolved.statusCode).toBe(200);
+    expect(resolved.json()).toEqual({ handle: authorHandle });
     void aliceOriginal;
   });
 });

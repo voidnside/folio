@@ -7,6 +7,7 @@ import { apiGet, isNotFound } from "@/lib/api";
 import type { OwnerArticle } from "@/lib/api-types";
 import { formatDate } from "@/lib/format";
 import { PostEditor } from "@/components/post-editor";
+import { deleteArticle } from "@/app/dashboard/actions";
 
 export const metadata: Metadata = {
   title: "Article",
@@ -80,6 +81,26 @@ async function EditPostContent({
           publishedAt={article.publishedAt}
         />
       )}
+
+      <section className="space-y-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <h2 className="text-lg font-medium text-red-700 dark:text-red-400">
+          Danger zone
+        </h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Deleting moves the article to the trash — it stays restorable from
+          there until you permanently delete it.
+        </p>
+        <form action={deleteArticle}>
+          <input type="hidden" name="articleId" value={article.id} />
+          <input type="hidden" name="blogId" value={article.blogId} />
+          <button
+            type="submit"
+            className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
+          >
+            Delete article
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

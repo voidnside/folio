@@ -6,6 +6,7 @@ import { requireSession } from "@/lib/session";
 import { apiGet, isNotFound } from "@/lib/api";
 import type { OwnerBlogDetail } from "@/lib/api-types";
 import { BlogForm } from "@/components/blog-form";
+import { deleteBlog } from "@/app/dashboard/actions";
 
 export const metadata: Metadata = {
   title: "Edit blog",
@@ -61,6 +62,24 @@ async function EditBlogContent({
           slug: blog.slug,
         }}
       />
+      <section className="space-y-2 border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <h2 className="text-lg font-medium text-red-700 dark:text-red-400">
+          Danger zone
+        </h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Deleting moves the blog and its articles to the trash — everything
+          stays restorable from there.
+        </p>
+        <form action={deleteBlog}>
+          <input type="hidden" name="blogId" value={blog.id} />
+          <button
+            type="submit"
+            className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
+          >
+            Delete blog
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

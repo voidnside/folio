@@ -72,12 +72,26 @@ async function DashboardContent() {
         </ul>
       )}
 
-      <Link
-        href="/dashboard/settings"
-        className="inline-block font-medium text-zinc-950 underline dark:text-zinc-50"
-      >
-        Account settings
-      </Link>
+      <div className="flex flex-wrap gap-4">
+        <Link
+          href="/dashboard/notifications"
+          className="font-medium text-zinc-950 underline dark:text-zinc-50"
+        >
+          Notifications
+        </Link>
+        <Link
+          href="/dashboard/trash"
+          className="font-medium text-zinc-950 underline dark:text-zinc-50"
+        >
+          Trash
+        </Link>
+        <Link
+          href="/dashboard/settings"
+          className="font-medium text-zinc-950 underline dark:text-zinc-50"
+        >
+          Account settings
+        </Link>
+      </div>
     </div>
   );
 }

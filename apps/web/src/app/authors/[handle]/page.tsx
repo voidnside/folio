@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { apiGet, isNotFound } from "@/lib/api";
 import {
   withCursor,
   type AuthorArticlesPage,
   type AuthorProfile,
+  type HandleResponse,
   type Relationships,
 } from "@/lib/api-types";
 import { getSession } from "@/lib/session";
@@ -73,7 +74,17 @@ async function AuthorContent({
       `/api/v1/authors/${encodeURIComponent(handle)}`,
     );
   } catch (err) {
-    if (isNotFound(err)) notFound();
+    if (isNotFound(err)) {
+      // Old profile URLs keep working: resolve retired handles to the
+      // account's current handle (aliases are reserved for its lifetime).
+      const resolved = await apiGet<HandleResponse>(
+        `/api/v1/handles/${encodeURIComponent(handle)}`,
+      ).catch(() => null);
+      if (resolved) {
+        permanentRedirect(`/@${resolved.handle}`);
+      }
+      notFound();
+    }
     throw err;
   }
 

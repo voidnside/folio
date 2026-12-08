@@ -21,6 +21,27 @@ function required(value: string | undefined | null, label: string): string {
   return text;
 }
 
+import { verifyPassword } from "better-auth/crypto";
+
+// Settled rule: permanent purge requires password re-authentication in
+// addition to the session.
+export async function assertPassword(userId: string, password: string) {
+  const account = await prisma.account.findFirst({
+    where: { userId, providerId: "credential" },
+    select: { password: true },
+  });
+  if (!account?.password) {
+    throw ApiError.badRequest("Incorrect password.");
+  }
+  const valid = await verifyPassword({
+    hash: account.password,
+    password,
+  });
+  if (!valid) {
+    throw ApiError.badRequest("Incorrect password.");
+  }
+}
+
 function isP2002(err: unknown): boolean {
   return (
     typeof err === "object" &&
@@ -560,7 +581,12 @@ export async function restoreArticle(articleId: string, userId: string) {
 
 // Permanent purge: content is removed and its slug becomes a tombstone, so
 // the old URL can never point at different content later.
-export async function purgeArticle(articleId: string, userId: string) {
+export async function purgeArticle(
+  articleId: string,
+  userId: string,
+  password: string,
+) {
+  await assertPassword(userId, password);
   const post = await prisma.post.findFirst({
     where: { id: articleId, blog: { ownerId: userId } },
     select: { slug: true, blog: { select: { slug: true } } },
@@ -616,7 +642,12 @@ export async function restoreBlog(blogId: string, userId: string) {
   return { ok: true };
 }
 
-export async function purgeBlog(blogId: string, userId: string) {
+export async function purgeBlog(
+  blogId: string,
+  userId: string,
+  password: string,
+) {
+  await assertPassword(userId, password);
   const blog = await prisma.blog.findFirst({
     where: { id: blogId, ownerId: userId },
     select: { slug: true, posts: { select: { slug: true } } },
@@ -702,4 +733,43 @@ export async function restoreRevision(
     }),
   ]);
   return { ok: true };
+}
+
+// Everything this owner has soft-deleted, for the trash view.
+export async function listTrash(userId: string) {
+  const [blogs, articles] = await Promise.all([
+    prisma.blog.findMany({
+      where: { ownerId: userId, deletedAt: { not: null } },
+      orderBy: { deletedAt: "desc" },
+      select: { id: true, name: true, slug: true, deletedAt: true },
+    }),
+    prisma.post.findMany({
+      where: { blog: { ownerId: userId }, deletedAt: { not: null } },
+      orderBy: { deletedAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        deletedAt: true,
+        blog: { select: { id: true, name: true, slug: true } },
+      },
+    }),
+  ]);
+  return {
+    blogs: blogs.map((blog) => ({
+      id: blog.id,
+      name: blog.name,
+      slug: blog.slug,
+      deletedAt: blog.deletedAt?.toISOString() ?? null,
+    })),
+    articles: articles.map((article) => ({
+      id: article.id,
+      title: article.title,
+      slug: article.slug,
+      deletedAt: article.deletedAt?.toISOString() ?? null,
+      blogId: article.blog.id,
+      blogName: article.blog.name,
+      blogSlug: article.blog.slug,
+    })),
+  };
 }

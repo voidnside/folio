@@ -10,6 +10,7 @@ import {
   CursorQuery,
   cursorPage,
 } from "../../schemas/common";
+import { HandleResponseSchema } from "../../schemas/me";
 import * as publicService from "../../services/public";
 import type { FastifyInstance } from "fastify";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
@@ -124,6 +125,26 @@ export async function publicRoutes(server: FastifyInstance) {
       );
       if (!article) throw ApiError.notFound("Article not found.");
       return article;
+    },
+  );
+
+  app.get(
+    "/api/v1/handles/:handle",
+    {
+      schema: {
+        tags: ["public"],
+        summary:
+          "Resolve a previously used handle to the account's current handle",
+        params: Type.Object({ handle: Type.String() }),
+        response: { 200: Type.Ref(HandleResponseSchema), ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const resolved = await publicService.resolveHandle(
+        request.params.handle,
+      );
+      if (!resolved) throw ApiError.notFound("Handle not found.");
+      return resolved;
     },
   );
 
