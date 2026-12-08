@@ -20,6 +20,11 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: true,
   },
+  // Settled rule: sessions last 30 days and roll forward with activity.
+  session: {
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+  },
   emailVerification: {
     // Development stand-in for email delivery: the verification link is
     // printed to the API server log until an SMTP provider is configured.
