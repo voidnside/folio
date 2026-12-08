@@ -9,7 +9,7 @@
 
 generator api {
   provider = "prisma-client"
-  output   = "../../apps/api/src/generated/prisma"
+  output   = "../../../apps/api/src/generated/prisma"
 }
 
 datasource db {
@@ -32,6 +32,9 @@ model User {
   likes         Like[]
   followers     AuthorFollow[] @relation("following")
   following     AuthorFollow[] @relation("follower")
+  aliases       HandleAlias[]
+  notifications        Notification[]      @relation("NotificationRecipient")
+  actedNotifications   Notification[]      @relation("NotificationActor")
 
   @@unique([email])
   @@map("user")
@@ -95,6 +98,7 @@ model Blog {
   posts       Post[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
 }
 
 model Post {
@@ -110,6 +114,9 @@ model Post {
   authorId    String
   author      User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
   likes       Like[]
+  revisions   PostRevision[]
+  notifications Notification[]
+  deletedAt   DateTime?
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
@@ -145,4 +152,74 @@ model Like {
 
   @@unique([userId, postId])
   @@index([postId])
+}
+
+// --- Phase 6: content lifecycle, URLs, and notifications -------------------
+
+// Snapshot of the article content as it was BEFORE the save that created the
+// revision. Saved on every explicit save of a published article (settled
+// rule: published saves only). Retained with the article; cascade-deleted
+// when the article is purged or the account is deleted.
+model PostRevision {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  title     String
+  excerpt   String?
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([postId, createdAt])
+}
+
+// Old handle reserved while its account exists, so /@old-handle can redirect
+// and no one else can claim it. Released (cascade) on account deletion.
+model HandleAlias {
+  id         String   @id @default(cuid())
+  fromHandle String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+// URL tombstones: created when content is permanently purged; the slug can
+// never be reused, so an old link can never point at different content.
+model BlogSlugTombstone {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  createdAt DateTime @default(now())
+}
+
+model PostSlugTombstone {
+  id        String   @id @default(cuid())
+  blogSlug  String
+  slug      String
+  createdAt DateTime @default(now())
+
+  @@unique([blogSlug, slug])
+}
+
+enum NotificationType {
+  FOLLOW
+  LIKE
+  ARTICLE
+}
+
+// One row per event (settled storage approach). Unread LIKE events for the
+// same article are grouped into a single inbox item at read time; opening the
+// item marks them read. ARTICLE events fan out to followers on first publish.
+model Notification {
+  id        String            @id @default(cuid())
+  userId    String
+  user      User              @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  actorId   String?
+  actor     User?             @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  articleId String?
+  article   Post?             @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+  createdAt DateTime          @default(now())
+
+  @@index([userId, readAt, createdAt])
+  @@index([userId, type, articleId, readAt])
 }

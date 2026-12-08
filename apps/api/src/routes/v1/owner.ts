@@ -14,6 +14,7 @@ import {
   OwnerBlogDetailSchema,
   OwnerBlogSummarySchema,
   OkResponseSchema,
+  RevisionItemSchema,
   StatusResponseSchema,
 } from "../../schemas/me";
 import * as owner from "../../services/owner";
@@ -195,6 +196,147 @@ export async function ownerRoutes(server: FastifyInstance) {
     async (request) => {
       const session = await requireSession(request);
       return owner.unpublishArticle(request.params.articleId, session.user.id);
+    },
+  );
+
+  app.delete(
+    "/api/v1/me/articles/:articleId",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Soft-delete an article (hidden publicly, restorable)",
+        params: Type.Object({ articleId: Type.String() }),
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.softDeleteArticle(request.params.articleId, session.user.id);
+    },
+  );
+
+  app.post(
+    "/api/v1/me/articles/:articleId/restore",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Restore a soft-deleted article to its prior state",
+        params: Type.Object({ articleId: Type.String() }),
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.restoreArticle(request.params.articleId, session.user.id);
+    },
+  );
+
+  app.post(
+    "/api/v1/me/articles/:articleId/purge",
+    {
+      schema: {
+        tags: ["owner"],
+        summary:
+          "Permanently delete an article; its slug becomes an unusable tombstone",
+        params: Type.Object({ articleId: Type.String() }),
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.purgeArticle(request.params.articleId, session.user.id);
+    },
+  );
+
+  app.delete(
+    "/api/v1/me/blogs/:blogId",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Soft-delete a blog (its articles return with it on restore)",
+        params: Type.Object({ blogId: Type.String() }),
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.softDeleteBlog(request.params.blogId, session.user.id);
+    },
+  );
+
+  app.post(
+    "/api/v1/me/blogs/:blogId/restore",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Restore a blog with each article's prior state",
+        params: Type.Object({ blogId: Type.String() }),
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.restoreBlog(request.params.blogId, session.user.id);
+    },
+  );
+
+  app.post(
+    "/api/v1/me/blogs/:blogId/purge",
+    {
+      schema: {
+        tags: ["owner"],
+        summary:
+          "Permanently delete a blog and its articles; slugs become tombstones",
+        params: Type.Object({ blogId: Type.String() }),
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.purgeBlog(request.params.blogId, session.user.id);
+    },
+  );
+
+  app.get(
+    "/api/v1/me/articles/:articleId/revisions",
+    {
+      schema: {
+        tags: ["owner"],
+        summary: "Private revision history (published saves only)",
+        params: Type.Object({ articleId: Type.String() }),
+        response: {
+          200: Type.Array(Type.Ref(RevisionItemSchema)),
+          ...commonErrorResponses,
+        },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.listRevisions(request.params.articleId, session.user.id);
+    },
+  );
+
+  app.post(
+    "/api/v1/me/articles/:articleId/revisions/:revisionId/restore",
+    {
+      schema: {
+        tags: ["owner"],
+        summary:
+          "Apply a revision (current content is snapshotted first)",
+        params: Type.Object({
+          articleId: Type.String(),
+          revisionId: Type.String(),
+        }),
+        response: { 200: OkResponseSchema, ...commonErrorResponses },
+      },
+    },
+    async (request) => {
+      const session = await requireSession(request);
+      return owner.restoreRevision(
+        request.params.articleId,
+        request.params.revisionId,
+        session.user.id,
+      );
     },
   );
 }

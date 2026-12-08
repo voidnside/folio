@@ -42,7 +42,7 @@ const ownerArticleSelect = {
 
 export async function listBlogs(userId: string) {
   const blogs = await prisma.blog.findMany({
-    where: { ownerId: userId },
+    where: { ownerId: userId, deletedAt: null },
     orderBy: { createdAt: "asc" },
     select: {
       id: true,
@@ -79,6 +79,13 @@ export async function createBlog(
   if (existing) {
     throw ApiError.badRequest("That blog URL is already in use.");
   }
+  const blogTombstone = await prisma.blogSlugTombstone.findUnique({
+    where: { slug: slugResult.slug },
+    select: { id: true },
+  });
+  if (blogTombstone) {
+    throw ApiError.badRequest("That blog URL is already in use.");
+  }
 
   const blog = await prisma.blog.create({
     data: {
@@ -93,7 +100,7 @@ export async function createBlog(
 
 export async function getOwnedBlog(blogId: string, userId: string) {
   const blog = await prisma.blog.findFirst({
-    where: { id: blogId, ownerId: userId },
+    where: { id: blogId, ownerId: userId, deletedAt: null },
     select: {
       id: true,
       name: true,
@@ -150,8 +157,8 @@ export async function createArticle(
   input: { title?: string; slug?: string; excerpt?: string; body?: string },
 ) {
   const blog = await prisma.blog.findFirst({
-    where: { id: blogId, ownerId: userId },
-    select: { id: true },
+    where: { id: blogId, ownerId: userId, deletedAt: null },
+    select: { id: true, slug: true },
   });
   if (!blog) {
     throw ApiError.notFound("Blog not found.");
@@ -168,6 +175,15 @@ export async function createArticle(
     select: { id: true },
   });
   if (existing) {
+    throw ApiError.badRequest(
+      "An article with that URL already exists in this blog.",
+    );
+  }
+  const postTombstone = await prisma.postSlugTombstone.findUnique({
+    where: { blogSlug_slug: { blogSlug: blog.slug, slug: slugResult.slug } },
+    select: { id: true },
+  });
+  if (postTombstone) {
     throw ApiError.badRequest(
       "An article with that URL already exists in this blog.",
     );
@@ -191,7 +207,7 @@ export async function createArticle(
 
 export async function getOwnedArticle(articleId: string, userId: string) {
   const post = await prisma.post.findFirst({
-    where: { id: articleId, blog: { ownerId: userId } },
+    where: { id: articleId, blog: { ownerId: userId }, deletedAt: null },
     select: {
       id: true,
       blogId: true,
@@ -221,8 +237,8 @@ export async function saveArticle(
   input: { title?: string; excerpt?: string; body?: string },
 ) {
   const post = await prisma.post.findFirst({
-    where: { id: articleId, blog: { ownerId: userId } },
-    select: { id: true },
+    where: { id: articleId, blog: { ownerId: userId }, deletedAt: null },
+    select: { id: true, status: true, title: true, excerpt: true, body: true },
   });
   if (!post) {
     throw ApiError.notFound("Article not found.");
@@ -232,10 +248,28 @@ export async function saveArticle(
   const excerpt = String(input.excerpt ?? "").trim();
   const body = String(input.body ?? "");
 
-  await prisma.post.update({
-    where: { id: post.id },
-    data: { title, excerpt: excerpt || null, body },
-  });
+  // Settled rule: published saves only create revisions, and the snapshot
+  // holds the content as it was BEFORE this save. Snapshot + save are
+  // atomic so a failed save cannot lose history.
+  const snapshot =
+    post.status === "PUBLISHED"
+      ? prisma.postRevision.create({
+          data: {
+            postId: post.id,
+            title: post.title,
+            excerpt: post.excerpt,
+            body: post.body,
+          },
+        })
+      : null;
+
+  await prisma.$transaction([
+    ...(snapshot ? [snapshot] : []),
+    prisma.post.update({
+      where: { id: post.id },
+      data: { title, excerpt: excerpt || null, body },
+    }),
+  ]);
   return { ok: true };
 }
 
@@ -245,12 +279,13 @@ export async function publishArticle(
   input: { title?: string; excerpt?: string; body?: string },
 ) {
   const post = await prisma.post.findFirst({
-    where: { id: articleId, blog: { ownerId: userId } },
+    where: { id: articleId, blog: { ownerId: userId }, deletedAt: null },
     select: { id: true, publishedAt: true },
   });
   if (!post) {
     throw ApiError.notFound("Article not found.");
   }
+  const firstPublish = post.publishedAt === null;
 
   const title = required(input.title, "Title");
   const body = String(input.body ?? "");
@@ -272,12 +307,41 @@ export async function publishArticle(
       publishedAt: post.publishedAt ?? new Date(),
     },
   });
+
+  // Notify followers of a NEW article — once per follower per article, even
+  // across unpublish/republish cycles.
+  if (firstPublish) {
+    const followers = await prisma.authorFollow.findMany({
+      where: { followingId: userId },
+      select: { followerId: true },
+    });
+    for (const follower of followers) {
+      const already = await prisma.notification.findFirst({
+        where: {
+          userId: follower.followerId,
+          type: "ARTICLE",
+          articleId: post.id,
+        },
+        select: { id: true },
+      });
+      if (!already) {
+        await prisma.notification.create({
+          data: {
+            userId: follower.followerId,
+            type: "ARTICLE",
+            actorId: userId,
+            articleId: post.id,
+          },
+        });
+      }
+    }
+  }
   return { ok: true, status: "PUBLISHED" as const };
 }
 
 export async function unpublishArticle(articleId: string, userId: string) {
   const post = await prisma.post.findFirst({
-    where: { id: articleId, blog: { ownerId: userId } },
+    where: { id: articleId, blog: { ownerId: userId }, deletedAt: null },
     select: { id: true, status: true },
   });
   if (!post) {
@@ -319,6 +383,9 @@ export async function follow(followerId: string, targetId: string) {
       await prisma.authorFollow.create({
         data: { followerId, followingId: targetId },
       });
+      await prisma.notification.create({
+        data: { userId: targetId, type: "FOLLOW", actorId: followerId },
+      });
     } catch (err) {
       if (!isP2002(err)) throw err; // concurrent duplicate = already followed
     }
@@ -335,8 +402,8 @@ export async function unfollow(followerId: string, targetId: string) {
 
 export async function like(userId: string, articleId: string) {
   const post = await prisma.post.findFirst({
-    where: { id: articleId, status: "PUBLISHED" },
-    select: { id: true },
+    where: { id: articleId, status: "PUBLISHED", deletedAt: null },
+    select: { id: true, authorId: true },
   });
   if (!post) {
     throw ApiError.notFound("Article not found.");
@@ -349,6 +416,14 @@ export async function like(userId: string, articleId: string) {
   if (!existing) {
     try {
       await prisma.like.create({ data: { userId, postId: articleId } });
+      await prisma.notification.create({
+        data: {
+          userId: post.authorId,
+          type: "LIKE",
+          actorId: userId,
+          articleId,
+        },
+      });
     } catch (err) {
       if (!isP2002(err)) throw err;
     }
@@ -394,22 +469,51 @@ export async function changeHandle(userId: string, handle: string) {
     throw ApiError.badRequest(validation.error);
   }
 
-  const existing = await prisma.user.findUnique({
-    where: { handle: validation.handle },
-    select: { id: true },
+  const before = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { handle: true },
   });
-  if (existing && existing.id !== userId) {
-    throw ApiError.badRequest("That handle is already taken.");
-  }
-  if (existing) {
+  const previous = before?.handle ?? "";
+  if (previous === validation.handle) {
     return { handle: validation.handle };
   }
 
+  // A handle can also be reserved as someone's alias after they changed it,
+  // so availability checks both current handles and aliases.
+  const [takenByUser, takenByAlias] = await Promise.all([
+    prisma.user.findUnique({
+      where: { handle: validation.handle },
+      select: { id: true },
+    }),
+    prisma.handleAlias.findUnique({
+      where: { fromHandle: validation.handle },
+      select: { userId: true },
+    }),
+  ]);
+  if (
+    (takenByUser && takenByUser.id !== userId) ||
+    (takenByAlias && takenByAlias.userId !== userId)
+  ) {
+    throw ApiError.badRequest("That handle is already taken.");
+  }
+
   try {
-    await prisma.user.update({
-      where: { id: userId },
-      data: { handle: validation.handle },
-    });
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: userId },
+        data: { handle: validation.handle },
+      }),
+      // Reserve the previous handle so old profile links keep redirecting.
+      ...(previous
+        ? [
+            prisma.handleAlias.upsert({
+              where: { fromHandle: previous },
+              create: { fromHandle: previous, userId },
+              update: {},
+            }),
+          ]
+        : []),
+    ]);
   } catch (err) {
     if (isP2002(err)) {
       throw ApiError.badRequest("That handle is already taken.");
@@ -417,4 +521,185 @@ export async function changeHandle(userId: string, handle: string) {
     throw err;
   }
   return { handle: validation.handle };
+}
+
+
+// --- Content lifecycle: soft delete, restore, purge, revisions -------------
+
+export async function softDeleteArticle(articleId: string, userId: string) {
+  const post = await prisma.post.findFirst({
+    where: { id: articleId, blog: { ownerId: userId }, deletedAt: null },
+    select: { id: true },
+  });
+  if (!post) {
+    throw ApiError.notFound("Article not found.");
+  }
+  await prisma.post.update({
+    where: { id: post.id },
+    data: { deletedAt: new Date() },
+  });
+  return { ok: true };
+}
+
+export async function restoreArticle(articleId: string, userId: string) {
+  const post = await prisma.post.findFirst({
+    where: { id: articleId, blog: { ownerId: userId } },
+    select: { id: true, deletedAt: true },
+  });
+  if (!post) {
+    throw ApiError.notFound("Article not found.");
+  }
+  if (post.deletedAt) {
+    await prisma.post.update({
+      where: { id: post.id },
+      data: { deletedAt: null },
+    });
+  }
+  return { ok: true };
+}
+
+// Permanent purge: content is removed and its slug becomes a tombstone, so
+// the old URL can never point at different content later.
+export async function purgeArticle(articleId: string, userId: string) {
+  const post = await prisma.post.findFirst({
+    where: { id: articleId, blog: { ownerId: userId } },
+    select: { slug: true, blog: { select: { slug: true } } },
+  });
+  if (!post) {
+    throw ApiError.notFound("Article not found.");
+  }
+
+  await prisma.$transaction([
+    prisma.post.delete({ where: { id: articleId } }),
+    prisma.postSlugTombstone.upsert({
+      where: {
+        blogSlug_slug: { blogSlug: post.blog.slug, slug: post.slug },
+      },
+      create: { blogSlug: post.blog.slug, slug: post.slug },
+      update: {},
+    }),
+  ]);
+  return { ok: true };
+}
+
+// Blog soft delete hides the blog; its articles' own deletedAt flags are
+// left untouched, so restoring the blog restores each article's prior state.
+export async function softDeleteBlog(blogId: string, userId: string) {
+  const blog = await prisma.blog.findFirst({
+    where: { id: blogId, ownerId: userId, deletedAt: null },
+    select: { id: true },
+  });
+  if (!blog) {
+    throw ApiError.notFound("Blog not found.");
+  }
+  await prisma.blog.update({
+    where: { id: blog.id },
+    data: { deletedAt: new Date() },
+  });
+  return { ok: true };
+}
+
+export async function restoreBlog(blogId: string, userId: string) {
+  const blog = await prisma.blog.findFirst({
+    where: { id: blogId, ownerId: userId },
+    select: { id: true, deletedAt: true },
+  });
+  if (!blog) {
+    throw ApiError.notFound("Blog not found.");
+  }
+  if (blog.deletedAt) {
+    await prisma.blog.update({
+      where: { id: blog.id },
+      data: { deletedAt: null },
+    });
+  }
+  return { ok: true };
+}
+
+export async function purgeBlog(blogId: string, userId: string) {
+  const blog = await prisma.blog.findFirst({
+    where: { id: blogId, ownerId: userId },
+    select: { slug: true, posts: { select: { slug: true } } },
+  });
+  if (!blog) {
+    throw ApiError.notFound("Blog not found.");
+  }
+
+  await prisma.$transaction([
+    // Cascades the blog's articles, revisions, likes, and their notifications.
+    prisma.blog.delete({ where: { id: blogId } }),
+    prisma.blogSlugTombstone.upsert({
+      where: { slug: blog.slug },
+      create: { slug: blog.slug },
+      update: {},
+    }),
+    prisma.postSlugTombstone.createMany({
+      data: blog.posts.map((post) => ({
+        blogSlug: blog.slug,
+        slug: post.slug,
+      })),
+      skipDuplicates: true,
+    }),
+  ]);
+  return { ok: true };
+}
+
+export async function listRevisions(articleId: string, userId: string) {
+  const post = await prisma.post.findFirst({
+    where: { id: articleId, blog: { ownerId: userId } },
+    select: { id: true },
+  });
+  if (!post) {
+    throw ApiError.notFound("Article not found.");
+  }
+  const revisions = await prisma.postRevision.findMany({
+    where: { postId: post.id },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
+  return revisions.map((revision) => ({
+    id: revision.id,
+    title: revision.title,
+    excerpt: revision.excerpt,
+    body: revision.body,
+    createdAt: revision.createdAt.toISOString(),
+  }));
+}
+
+// Restoring snapshots the current content as a new revision first (settled
+// rule: restoring a revision creates a new revision).
+export async function restoreRevision(
+  articleId: string,
+  revisionId: string,
+  userId: string,
+) {
+  const post = await prisma.post.findFirst({
+    where: { id: articleId, blog: { ownerId: userId } },
+    select: { id: true, title: true, excerpt: true, body: true },
+  });
+  if (!post) {
+    throw ApiError.notFound("Article not found.");
+  }
+  const revision = await prisma.postRevision.findFirst({
+    where: { id: revisionId, postId: post.id },
+    select: { id: true, title: true, excerpt: true, body: true },
+  });
+  if (!revision) {
+    throw ApiError.notFound("Revision not found.");
+  }
+
+  await prisma.$transaction([
+    prisma.postRevision.create({
+      data: {
+        postId: post.id,
+        title: post.title,
+        excerpt: post.excerpt,
+        body: post.body,
+      },
+    }),
+    prisma.post.update({
+      where: { id: post.id },
+      data: { title: revision.title, excerpt: revision.excerpt, body: revision.body },
+    }),
+  ]);
+  return { ok: true };
 }

@@ -57,6 +57,7 @@ export async function getAuthorProfile(handle: string) {
       handle: true,
       _count: { select: { followers: true } },
       blogs: {
+        where: { deletedAt: null },
         orderBy: { createdAt: "asc" },
         select: {
           name: true,
@@ -80,6 +81,7 @@ export async function getAuthorArticles(handle: string, rawCursor?: string) {
     where: {
       authorId: author.id,
       status: "PUBLISHED",
+      deletedAt: null,
       ...keysetWhere(decodeCursor(rawCursor)),
     },
     orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
@@ -92,7 +94,7 @@ export async function getAuthorArticles(handle: string, rawCursor?: string) {
 
 export async function getBlog(slug: string) {
   return prisma.blog.findUnique({
-    where: { slug },
+    where: { slug, deletedAt: null },
     select: {
       id: true,
       name: true,
@@ -105,7 +107,7 @@ export async function getBlog(slug: string) {
 
 export async function getBlogArticles(blogSlug: string, rawCursor?: string) {
   const blog = await prisma.blog.findUnique({
-    where: { slug: blogSlug },
+    where: { slug: blogSlug, deletedAt: null },
     select: { id: true },
   });
   if (!blog) return null;
@@ -114,6 +116,7 @@ export async function getBlogArticles(blogSlug: string, rawCursor?: string) {
     where: {
       blogId: blog.id,
       status: "PUBLISHED",
+      deletedAt: null,
       ...keysetWhere(decodeCursor(rawCursor)),
     },
     orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
@@ -126,7 +129,12 @@ export async function getBlogArticles(blogSlug: string, rawCursor?: string) {
 
 export async function getArticle(blogSlug: string, postSlug: string) {
   const row = await prisma.post.findFirst({
-    where: { slug: postSlug, status: "PUBLISHED", blog: { slug: blogSlug } },
+    where: {
+      slug: postSlug,
+      status: "PUBLISHED",
+      deletedAt: null,
+      blog: { slug: blogSlug, deletedAt: null },
+    },
     select: { ...cardSelect, body: true },
   });
   if (!row) return null;
@@ -138,7 +146,11 @@ export async function getArticle(blogSlug: string, postSlug: string) {
 
 export async function getExplore(rawCursor?: string) {
   const rows = await prisma.post.findMany({
-    where: { status: "PUBLISHED", ...keysetWhere(decodeCursor(rawCursor)) },
+    where: {
+      status: "PUBLISHED",
+      deletedAt: null,
+      ...keysetWhere(decodeCursor(rawCursor)),
+    },
     orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
     take: PAGE_SIZE + 1,
     select: cardSelect,

@@ -146,8 +146,85 @@ export const RelationshipsQuerySchema = Type.Object({
   ),
 });
 
+
+
+// --- Phase 6 additions -----------------------------------------------------
+
+export const NotificationTypeSchema = Type.Union([
+  Type.Literal("FOLLOW"),
+  Type.Literal("LIKE"),
+  Type.Literal("ARTICLE"),
+]);
+
+export const InboxItemSchema = Type.Object(
+  {
+    key: Type.String({
+      description: "Opaque item key: `ev:{eventId}` or `lk:{articleId}`",
+    }),
+    type: NotificationTypeSchema,
+    unread: Type.Boolean(),
+    createdAt: Type.String({ description: "ISO-8601" }),
+    count: Type.Integer({
+      description: "1 for single events; like count for grouped likes",
+    }),
+    actors: Type.Array(
+      Type.Object({
+        id: Type.String(),
+        name: Type.String(),
+        handle: Type.String(),
+      }),
+      { description: "Latest actors, bounded to 3 for grouped likes" },
+    ),
+    article: Type.Union([
+      Type.Object({
+        id: Type.String(),
+        title: Type.String(),
+        slug: Type.String(),
+        blogSlug: Type.String(),
+      }),
+      Type.Null(),
+    ]),
+  },
+  { $id: "InboxItem" },
+);
+
+export const ReadBodySchema = Type.Object({
+  keys: Type.Array(Type.String(), { minItems: 1 }),
+});
+
+export const SessionItemSchema = Type.Object(
+  {
+    id: Type.String(),
+    createdAt: Type.String({ description: "ISO-8601" }),
+    expiresAt: Type.String({ description: "ISO-8601" }),
+    userAgent: Type.Union([Type.String(), Type.Null()]),
+    current: Type.Boolean(),
+  },
+  { $id: "SessionItem" },
+);
+
+export const RevokedResponseSchema = Type.Object(
+  { ok: Type.Boolean(), revoked: Type.Integer() },
+  { $id: "RevokedResponse" },
+);
+
+export const RevisionItemSchema = Type.Object(
+  {
+    id: Type.String(),
+    title: Type.String(),
+    excerpt: Type.Union([Type.String(), Type.Null()]),
+    body: Type.String(),
+    createdAt: Type.String({ description: "ISO-8601" }),
+  },
+  { $id: "RevisionItem" },
+);
+
 // Registered once in app.ts; route schemas reference these with Type.Ref.
 export const meSchemas = [
+  InboxItemSchema,
+  SessionItemSchema,
+  RevokedResponseSchema,
+  RevisionItemSchema,
   OwnerBlogSummarySchema,
   OwnerBlogDetailSchema,
   OwnerArticleSchema,

@@ -17,6 +17,7 @@ export async function getFeedPage(userId: string, rawCursor?: string) {
   const rows = await prisma.post.findMany({
     where: {
       status: "PUBLISHED",
+      deletedAt: null,
       authorId: { in: followingIds },
       ...keysetWhere(decodeCursor(rawCursor)),
     },

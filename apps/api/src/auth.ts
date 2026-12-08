@@ -49,7 +49,11 @@ export const auth = betterAuth({
           const existing = await prisma.user.findUnique({
             where: { handle: validation.handle },
           });
-          if (existing) {
+          const alias = await prisma.handleAlias.findUnique({
+            where: { fromHandle: validation.handle },
+            select: { userId: true },
+          });
+          if (existing || alias) {
             throw new APIError("BAD_REQUEST", {
               message: "That handle is already taken.",
             });
