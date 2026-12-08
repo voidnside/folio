@@ -34,7 +34,7 @@ writing from those authors.
 - Comments and short-form posts.
 - Team collaboration and invitations.
 - Search, tags, recommendations, and ranked feeds.
-- Notifications, custom domains, and custom themes.
+- Custom domains and custom themes.
 - A separate feed service or precomputed feed pipeline.
 
 ## Product behavior
@@ -61,6 +61,22 @@ writing from those authors.
 - Like counts are public on the article page; liking itself requires
   sign-in.
 - The home feed (`/feed`) requires sign-in; Explore (`/explore`) is public.
+- Changing a handle keeps the old `/@{handle}` URL working: it redirects to
+  the current handle, and the old handle stays reserved until the account is
+  deleted.
+- Published-article edits take effect immediately; every published save keeps
+  the previous text in private revision history the owner can restore.
+- Owners can unpublish an article (it returns to draft); republishing gives it
+  a new publication date and returns it to the top of feeds.
+- Deleting a blog or article moves it to a restorable trash. Restoring a blog
+  restores each article's prior state. Permanent purge needs the account
+  password and leaves a URL tombstone so the slug can never be reused.
+- Sessions last 30 days and roll forward with activity; account settings list
+  active devices and let the owner revoke one or all others (IP addresses are
+  never shown).
+- The web inbox records new followers, article likes, and newly published
+  articles; unread likes of one article group into a single item, and opening
+  it marks it read. There is no device push in v1.
 
 ## Routes
 
@@ -101,7 +117,8 @@ them yet; they show where the product is expected to grow:
 - Comments and short-form posts.
 - Search, tags, recommendations, and ranked feeds beyond the chronological
   Explore page.
-- Notifications for follows, likes, and other social activity.
+- Mobile push notifications (the web inbox exists; device delivery is
+  deferred).
 - Team blogs: invitations and roles beyond single ownership.
 - Custom domains and custom themes.
 - A precomputed feed pipeline, to be revisited only if the direct database
@@ -128,8 +145,9 @@ failing silently.
 These decisions are intentionally not treated as settled:
 
 - Whether articles support cover and inline images in v1.
-- Whether edits to published articles take effect immediately.
-- Whether a published article can be unpublished (returned to draft).
-- Basic report/block behavior for a public social platform.
-- Blog customization and deletion behavior.
-- Whether changing a post slug creates a redirect.
+- Report/block behavior for a public social platform (deferred until a
+  public launch; the local demo has neither).
+- Blog customization of blogs in v1 (name and description are the only
+  editable fields today).
+- Whether changing a post slug creates a redirect (slugs are immutable in
+  v1; this matters only if slug editing is ever added).

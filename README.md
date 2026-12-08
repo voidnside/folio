@@ -4,13 +4,15 @@ Social Blogging is a social publishing network centered on long-form blog articl
 can own multiple blogs, publish articles, follow authors, and read a feed of
 writing from those authors.
 
-This repository's **five-step v1 implementation sequence is complete**:
-accounts with email+password authentication, blog/article management with
-draft and publish flows, public author/blog/article pages with Markdown
-rendering, the social layer (follows, likes, home feed, Explore), and the
-hardening step (tests, metadata, accessibility) all work end-to-end. The
-open product decisions listed in the docs remain unsettled and can still
-change behavior.
+The full v1 feature set works end-to-end: accounts with email+password
+authentication, blog/article management (including revisioned publishing,
+unpublish, and a restorable trash), public pages with Markdown rendering, the
+social layer (follows, likes, home feed, Explore), notifications inbox, and
+session controls. The app is a **pnpm workspace** in which a separately
+releasable Fastify API owns the database and Better Auth, while Next.js is a
+UI client over its REST contract — see
+[docs/system-architecture.md](docs/system-architecture.md). The open product
+decisions listed in the docs remain unsettled and can still change behavior.
 
 ## Documentation
 
@@ -37,8 +39,10 @@ change behavior.
 
 ## Current direction
 
-- Modular monolith: one Next.js App Router application with TypeScript serves
-  the public pages, the dashboard, and the API.
+- pnpm workspace: `apps/web` (Next.js UI, no database access), `apps/api`
+  (Fastify: Better Auth, Prisma, and the versioned `/api/v1` REST
+  contract), `packages/db` (schema/migrations), and `packages/api-client`
+  (generated OpenAPI types). Hosting/provider for the API remains undecided.
 - PostgreSQL with Prisma; local development uses an embedded PostgreSQL
   server, with no Docker required.
 - Self-hosted authentication with Better Auth: email and password with email
@@ -48,8 +52,10 @@ change behavior.
 - Chronological home and Explore feeds queried from PostgreSQL with cursor
   pagination; no precomputed feed in v1.
 - Single-owner blogs in v1; follows and likes are per user.
-- Deferred: comments, search, tags, recommendations, notifications, custom
-  domains and themes, and team collaboration.
+- The web records notifications for follows, likes, and new articles;
+  device push is deferred.
+- Deferred: comments, search, tags, recommendations, custom domains and
+  themes, and team collaboration.
 
 ## Development
 
@@ -57,14 +63,18 @@ Requires Node.js 24 and pnpm (the exact pnpm version is pinned in
 `package.json`).
 
 ```sh
-pnpm install
-pnpm db:start    # embedded PostgreSQL — keep it running
-pnpm db:push     # apply the Prisma schema (first run)
-pnpm dev
-pnpm test        # test suite (requires the database from db:start)
+pnpm install                       # postinstall generates the Prisma client
+pnpm db:start                      # embedded PostgreSQL — keep it running
+pnpm db:migrate                     # apply migrations (first run)
+pnpm --dir apps/api dev             # Fastify API on :4000
+pnpm dev                            # web on :3000 (proxies /api to :4000)
+pnpm test                           # web + API suites (needs the database)
+pnpm contract                       # refresh OpenAPI + client types
 ```
 
-The app runs on http://localhost:3000. In development, email verification
-links are printed to the `pnpm dev` server console until an SMTP provider is
-configured. After schema changes, run `pnpm db:generate` to refresh the
-Prisma client (`pnpm db:push` applies schema changes to the database).
+The website runs on http://localhost:3000 and the API on
+http://localhost:4000 (the website proxies `/api/*` to it, so the browser
+stays same-origin). In development, email verification links are printed to
+the **API** server console until an SMTP provider is configured. After schema
+changes, run `pnpm db:generate`; after API route or schema changes, run
+`pnpm contract` to regenerate the OpenAPI document and client types.

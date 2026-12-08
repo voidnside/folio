@@ -1,9 +1,10 @@
 # Social Blogging documentation
 
-Documentation for the Social Blogging project. The v1 implementation sequence is
-complete — all five steps (foundation/auth, content management, public
-pages, social/feeds, hardening) are implemented and verified — while the
-open product decisions continue to settle alongside the docs.
+Documentation for the Social Blogging project. The v1 feature set is
+implemented, and the app has been restructured into a pnpm workspace where a
+separately releasable API owns the database and Better Auth (see the system
+architecture's migration sequence). The open product decisions continue to
+settle alongside the docs.
 
 ## Documents
 

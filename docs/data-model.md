@@ -27,8 +27,10 @@ not yet finalized.
 ### `Blog`
 
 - Owned by exactly one `User`; an account may own multiple blogs.
-- Fields: id, name, slug, optional description, owner, timestamps.
-- Slugs are unique across the site.
+- Fields: id, name, slug, optional description, owner, timestamps,
+  `deletedAt` (soft delete; null while active).
+- Slugs are unique across the site. Purging a blog reserves its slug in
+  `BlogSlugTombstone` forever.
 
 ### `Post`
 
@@ -38,7 +40,9 @@ not yet finalized.
   `published`), optional publication timestamp, created and updated
   timestamps.
 - Slugs are unique within a blog.
-- A post is publicly readable only when its status is `published`.
+- A post is publicly readable only when its status is `published` and it
+  is not soft-deleted (`deletedAt` null).
+- Purging a post reserves `(blogSlug, slug)` in `PostSlugTombstone`.
 
 ### `AuthorFollow`
 
@@ -49,6 +53,31 @@ not yet finalized.
 
 - A relationship between a user and a post.
 - A user can like a given post only once.
+
+### PostRevision
+
+- Snapshot of a post's previous title/excerpt/body, written when a
+  `published` post is saved (and when a revision is restored, snapshotting
+  the content being replaced). Cascade-deleted with the post.
+
+### HandleAlias
+
+- `fromHandle` (unique) → user. Written when the owner changes handle so the
+  old `/@handle` URL keeps redirecting; the handle stays reserved. Released
+  (cascade) when the account is deleted.
+
+### BlogSlugTombstone / PostSlugTombstone
+
+- Written on permanent purge: `slug` (blog, globally unique) and
+  `(blogSlug, slug)` (post). They have no foreign keys — they outlive the
+  content they came from — and block slug reuse forever.
+
+### Notification
+
+- One row per event: recipient (`userId`), `type` (FOLLOW | LIKE | ARTICLE),
+  optional `actor` and `article`, `readAt`.
+- Unread LIKE events for the same article are grouped at read time into one
+  inbox item; ARTICLE events fan out to followers on first publish.
 
 ## Useful constraints
 
@@ -68,18 +97,21 @@ not yet finalized.
 
 ## Open decisions that change this model
 
+> Settled rules now encoded above: published edits create revisions; deletion
+> is soft with permanent purge plus tombstones; handles redirect via aliases;
+> like counts are public.
+
 - Images in v1 — cover and inline images would add media fields or a media
   table.
 - Report/block — would add relationship tables and possibly post visibility
   rules.
 - Slug-change redirects — would need an alias or redirect table if old article
   URLs must keep working.
-- Deletion behavior — whether blogs and posts are hard-deleted, soft-deleted,
-  or archived, and what happens to follows and likes.
+
 - Blog customization — whether blogs gain theme or appearance fields.
 
-The remaining open decisions (published-edit timing and like-count
-visibility) are presentation rules and do not affect storage.
+Remaining open decisions are recorded in the
+[product brief](./product-brief.md#open-decisions).
 
 ## Schema management
 
