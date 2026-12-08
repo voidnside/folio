@@ -1,7 +1,7 @@
 # System architecture
 
-**Status:** The API-extraction migration is complete through the web UI slice;
-the remaining phase is the demo workflow (seed script and the sign-up gate).
+**Status:** The API-extraction migration is complete (all seven phases);
+the website and API run as a workspace with the REST contract between them.
 The open product decisions remain listed in the
 [product brief](./product-brief.md#open-decisions). Data shape lives in the
 [data model](./data-model.md).
@@ -139,7 +139,7 @@ The product-level decisions that remain open are listed in the
 6. Schema changes (revisions, handle aliases, tombstones, soft delete,
    notifications) and the deferred endpoints. *(complete)*
 7. Demo workflow: idempotent seed script and the `ALLOW_SIGN_UP` gate.
-   *(pending)*
+   *(complete)*
 
 ## Validation, tests, and accessibility
 

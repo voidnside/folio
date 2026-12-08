@@ -70,7 +70,13 @@ pnpm --dir apps/api dev             # Fastify API on :4000
 pnpm dev                            # web on :3000 (proxies /api to :4000)
 pnpm test                           # web + API suites (needs the database)
 pnpm contract                       # refresh OpenAPI + client types
+pnpm --dir apps/api seed           # idempotent Alice/Bob demo data
 ```
+
+Demo accounts come from the seed: `alice@example.com` and
+`bob@example.com`, with the password stored as `DEMO_SEED_PASSWORD` in `.env`.
+Sign-up is disabled by default; set `ALLOW_SIGN_UP=true` in `.env` to
+exercise registration.
 
 The website runs on http://localhost:3000 and the API on
 http://localhost:4000 (the website proxies `/api/*` to it, so the browser

@@ -19,6 +19,10 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    // Settled for the demo: sign-up is off by default and only enabled when
+    // ALLOW_SIGN_UP=true (private local demo uses seeded accounts; the gate
+    // is for testing or a future public launch).
+    disableSignUp: process.env.ALLOW_SIGN_UP !== "true",
   },
   // Settled rule: sessions last 30 days and roll forward with activity.
   session: {

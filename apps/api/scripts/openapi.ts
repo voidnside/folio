@@ -15,7 +15,7 @@ const output = path.resolve(
 );
 writeFileSync(output, `${JSON.stringify(spec, null, 2)}\n`);
 console.log(
-  `openapi: ${Object.keys(spec.paths).length} paths → ${output}`,
+  `openapi: ${Object.keys(spec.paths ?? {}).length} paths → ${output}`,
 );
 
 await app.close();
