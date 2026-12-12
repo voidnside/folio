@@ -53,6 +53,11 @@ jobs:
       - name: Apply migrations
         run: pnpm db:migrate
 
+      # The test suite signs in as the seeded demo accounts and reads their
+      # content, so a fresh database must be seeded first.
+      - name: Seed demo data
+        run: pnpm --dir apps/api seed
+
       - name: Tests
         run: pnpm test
 
