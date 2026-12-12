@@ -215,6 +215,36 @@ await ensurePost({
   publishedAt: null,
 });
 
+// Fixtures the public-API tests assert against: one published article whose
+// markup must render as literal text, and one draft that must never appear
+// in public listings.
+await ensurePost({
+  blogId: blog.id,
+  authorId: alice.id,
+  title: "XSS and GFM test",
+  slug: "xss-test",
+  excerpt: "<script>alert(1)</script> Some **bold** text and ~~struck~~ text.",
+  body: `<script>alert(1)</script> Some **bold** text and ~~struck~~ text.
+
+| a | b |
+|---|---|
+| 1 | 2 |
+
+The literal script tag above must render as text, never execute.
+`,
+  publishedAt: new Date("2026-12-07T10:00:00Z"),
+});
+
+await ensurePost({
+  blogId: blog.id,
+  authorId: alice.id,
+  title: "Draft two",
+  slug: "draft-two",
+  excerpt: "",
+  body: "# Draft two\n\nA second draft — never listed publicly.",
+  publishedAt: null,
+});
+
 // Relationship + notification baseline.
 const follow = await prisma.authorFollow.findUnique({
   where: { followerId_followingId: { followerId: bob.id, followingId: alice.id } },

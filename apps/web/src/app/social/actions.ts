@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { apiDelete, apiErrorMessage, apiPost } from "@/lib/api";
+import { apiDelete, apiErrorMessage, apiPut } from "@/lib/api";
 import type { FollowingResponse, LikedResponse } from "@/lib/api-types";
 
 // The buttons stay simple Server Action forms; the hidden `intent` field
@@ -20,7 +20,7 @@ export async function toggleFollow(formData: FormData): Promise<void> {
     if (intent === "unfollow") {
       await apiDelete<FollowingResponse>(`/api/v1/me/follows/${targetUserId}`);
     } else {
-      await apiPost<FollowingResponse>(
+      await apiPut<FollowingResponse>(
         `/api/v1/me/follows/${targetUserId}`,
         {},
       );
@@ -47,7 +47,7 @@ export async function toggleLike(formData: FormData): Promise<void> {
     if (intent === "unlike") {
       await apiDelete<LikedResponse>(`/api/v1/me/likes/${postId}`);
     } else {
-      await apiPost<LikedResponse>(`/api/v1/me/likes/${postId}`, {});
+      await apiPut<LikedResponse>(`/api/v1/me/likes/${postId}`, {});
     }
   } catch (err) {
     console.error("like action failed:", apiErrorMessage(err) ?? err);
