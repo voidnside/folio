@@ -14,6 +14,14 @@ UI client over its REST contract — see
 [docs/system-architecture.md](docs/system-architecture.md). The open product
 decisions listed in the docs remain unsettled and can still change behavior.
 
+## Status
+
+Complete and tested locally, **not deployed** — there is no hosted demo.
+The setup below starts an embedded PostgreSQL and both apps on your own
+machine. The Alice/Bob accounts and articles created by the seed are
+**development-only sample data**: they exist to make every flow explorable
+on localhost and are never intended as production content.
+
 ## Documentation
 
 - [Product brief](docs/product-brief.md) — vision, v1 scope, product behavior,
@@ -75,7 +83,9 @@ pnpm --dir apps/api seed           # idempotent Alice/Bob demo data
 
 Demo accounts come from the seed: `alice@example.com` and
 `bob@example.com`, with the password stored as `DEMO_SEED_PASSWORD` in `.env`.
-Sign-up is disabled by default; set `ALLOW_SIGN_UP=true` in `.env` to
+These credentials and their articles exist only in your local database —
+nothing about the seed is meant for a deployed environment. Sign-up is
+disabled by default; set `ALLOW_SIGN_UP=true` in `.env` to
 exercise registration.
 
 The website runs on http://localhost:3000 and the API on

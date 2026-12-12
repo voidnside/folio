@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # .env files are gitignored; a fresh checkout copies the template,
+      # exactly as the README documents.
+      - name: Configure environment
+        run: |
+          cp .env.example .env
+          cp .env.example apps/api/.env
+          cp .env.example apps/web/.env
+          cp .env.example packages/db/.env
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Start embedded PostgreSQL
+        run: |
+          nohup pnpm db:start > /tmp/db.log 2>&1 &
+          for i in $(seq 1 60); do
+            if node -e "const net=require('net');const s=net.connect(5432,'127.0.0.1');s.on('connect',()=>process.exit(0));s.on('error',()=>process.exit(1))"; then
+              echo "PostgreSQL is up"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "PostgreSQL failed to start"; cat /tmp/db.log; exit 1
+
+      - name: Apply migrations
+        run: pnpm db:migrate
+
+      - name: Tests
+        run: pnpm test
+
+      # The OpenAPI document and the generated client types are tracked;
+      # regenerating them must produce no diff, so route changes can never
+      # silently drift from the published contract.
+      - name: Contract sync
+        run: |
+          pnpm contract
+          git diff --exit-code -- packages/api-client/openapi.json packages/api-client/types.d.ts
+
+      - name: Build
+        run: pnpm build
