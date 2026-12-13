@@ -173,7 +173,7 @@ const helloWorld = await ensurePost({
   excerpt: "What this blog is for, and why long-form writing still matters.",
   body: `# Hello World
 
-This is **Social Blogging** in one place: a quiet home for long-form
+This is **Folio** in one place: a quiet home for long-form
 articles, with a feed built from the *authors you follow* rather than an
 algorithm.
 

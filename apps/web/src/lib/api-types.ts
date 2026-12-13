@@ -1,4 +1,4 @@
-import type { paths, components } from "@social-blogging/api-client";
+import type { paths, components } from "@folio/api-client";
 
 // Types generated from the API's OpenAPI contract (pnpm contract).
 

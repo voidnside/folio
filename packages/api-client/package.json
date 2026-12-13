@@ -1,5 +1,5 @@
 {
-  "name": "@social-blogging/api-client",
+  "name": "@folio/api-client",
   "version": "0.1.0",
   "private": true,
   "type": "module",

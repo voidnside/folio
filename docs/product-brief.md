@@ -5,7 +5,7 @@ yet finalized.
 
 ## Vision
 
-Social Blogging is a social publishing network centered on long-form blog articles. People
+Folio is a social publishing network centered on long-form blog articles. People
 can own multiple blogs, publish articles, follow authors, and read a feed of
 writing from those authors.
 

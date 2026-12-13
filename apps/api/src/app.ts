@@ -32,10 +32,10 @@ export async function buildApp(options: BuildOptions = {}) {
     },
     openapi: {
       info: {
-        title: "Social Blogging API",
+        title: "Folio API",
         version: "0.1.0",
         description:
-          "Versioned REST API for the Social Blogging web app and future clients.",
+          "Versioned REST API for the Folio web app and future clients.",
       },
       tags: [
         { name: "public", description: "Public, slug-addressable reads" },
@@ -108,7 +108,7 @@ export async function buildApp(options: BuildOptions = {}) {
         },
       },
     },
-    async () => ({ ok: true, service: "social-blogging-api" }),
+    async () => ({ ok: true, service: "folio-api" }),
   );
 
   // Generated OpenAPI document (code-first from route schemas).

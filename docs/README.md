@@ -1,6 +1,6 @@
-# Social Blogging documentation
+# Folio documentation
 
-Documentation for the Social Blogging project. The v1 feature set is
+Documentation for the Folio project. The v1 feature set is
 implemented, and the app has been restructured into a pnpm workspace where a
 separately releasable API owns the database and Better Auth (see the system
 architecture's migration sequence). The open product decisions continue to

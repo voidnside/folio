@@ -39,7 +39,7 @@ describe("health and contract", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
       ok: true,
-      service: "social-blogging-api",
+      service: "folio-api",
     });
   });
 

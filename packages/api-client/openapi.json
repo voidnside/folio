@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Social Blogging API",
+    "title": "Folio API",
     "version": "0.1.0",
-    "description": "Versioned REST API for the Social Blogging web app and future clients."
+    "description": "Versioned REST API for the Folio web app and future clients."
   },
   "components": {
     "schemas": {
