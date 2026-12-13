@@ -22,6 +22,22 @@ machine. The Alice/Bob accounts and articles created by the seed are
 **development-only sample data**: they exist to make every flow explorable
 on localhost and are never intended as production content.
 
+## Highlights
+
+- **API-first split** — Fastify owns the database and Better Auth; Next.js is
+  a pure client over a versioned `/api/v1` REST contract whose types are
+  generated from the OpenAPI document. CI regenerates the contract and fails
+  on any drift, so the two can never disagree.
+- **Auth** — email + password with verification, 30-day rolling sessions and
+  hashed session tokens; library choice researched and recorded
+  (Better Auth vs Auth.js vs hand-rolled).
+- **Content lifecycle** — Markdown articles with explicit draft/published
+  invariants, revisioned publishing, unpublish and a restorable trash.
+- **Feeds** — chronological cursor pagination, chosen against offset and
+  precomputed alternatives in a written research note.
+- **62 tests** plus CI gates: lint, typecheck, embedded PostgreSQL, migrate,
+  seed, OpenAPI contract sync and production build.
+
 ## Screenshots
 
 **Explore — recent public articles, newest first**
