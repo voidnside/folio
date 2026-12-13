@@ -27,15 +27,19 @@ on localhost and are never intended as production content.
 **Explore — recent public articles, newest first**
 
 ![Explore page listing three articles by Alice Writer](docs/screenshots/01-explore.jpeg)
+
 **Article view — rendered Markdown, byline and like button**
 
 ![Hello World article page with rendered paragraph and a Like button](docs/screenshots/02-article.jpeg)
+
 **Home feed — chronological writing from followed authors**
 
 ![Your feed listing three articles from Alice Writer](docs/screenshots/03-feed.jpeg)
+
 **Editor — title, slug, excerpt and Markdown body**
 
 ![New article form filled with a title, excerpt and Markdown content](docs/screenshots/04-editor.jpeg)
+
 **Notifications — follows and likes recorded server-side**
 
 ![Notifications inbox showing a new like and a new follower](docs/screenshots/05-notifications.jpeg)
